@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>Mandar Atividade</title>
     <style>
         :root {
@@ -37,27 +37,33 @@
             box-sizing: border-box;
         }
 
-        html {
-            overflow-x: clip;
-            max-width: 100%;
-            overscroll-behavior-x: none;
-        }
-
-        body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        html, body {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            position: fixed;
+            inset: 0;
+            overscroll-behavior: none;
             background-color: var(--bg-app);
             color: var(--texto-principal);
-            margin: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            transition: background-color 0.2s ease, color 0.2s ease;
+        }
+
+        .app-scroll-wrapper {
+            width: 100%;
+            height: 100%;
+            overflow-y: auto;
+            overflow-x: hidden;
+            overscroll-behavior: none;
+            -webkit-overflow-scrolling: touch;
             padding: 10px 12px 40px;
             display: flex;
             flex-direction: column;
             align-items: center;
-            width: 100%;
-            max-width: 100%;
-            overflow-x: clip;
-            overscroll-behavior-x: none;
-            touch-action: pan-y pinch-zoom;
-            transition: background-color 0.2s ease, color 0.2s ease;
+            touch-action: pan-y;
         }
 
         /* Indicador discreto no topo estilo status bar de celular */
@@ -69,6 +75,7 @@
             justify-content: flex-end;
             align-items: center;
             margin-bottom: 2px;
+            flex-shrink: 0;
         }
 
         .status-chip-btn {
@@ -110,6 +117,7 @@
             max-width: 600px;
             min-width: 0;
             color: var(--texto-principal);
+            flex-shrink: 0;
         }
 
         /* Barra de ações compacta e discreta */
@@ -122,6 +130,7 @@
             gap: 5px;
             justify-content: center;
             margin-bottom: 14px;
+            flex-shrink: 0;
         }
 
         .btn-top {
@@ -158,11 +167,14 @@
             align-items: center;
             gap: 6px;
             overflow-x: auto;
+            overflow-y: hidden;
             overscroll-behavior-x: contain;
             -webkit-overflow-scrolling: touch;
+            touch-action: pan-x;
             padding-bottom: 10px;
             margin-bottom: 12px;
             scrollbar-width: thin;
+            flex-shrink: 0;
         }
 
         .tab {
@@ -227,6 +239,7 @@
             display: flex;
             align-items: center;
             gap: 10px;
+            flex-shrink: 0;
         }
 
         .tab-config-section label {
@@ -258,6 +271,7 @@
             padding: 16px;
             margin-bottom: 16px;
             box-shadow: 0 3px 10px rgba(0, 0, 0, 0.06);
+            flex-shrink: 0;
         }
 
         .section-title {
@@ -306,6 +320,7 @@
             width: 100%;
             max-width: 600px;
             min-width: 0;
+            flex-shrink: 0;
         }
 
         .item-toggle {
@@ -533,6 +548,7 @@
             font-size: 0.9em;
             margin-bottom: 12px;
             resize: vertical;
+            overscroll-behavior: contain;
         }
 
         .accum-preview-box {
@@ -544,6 +560,7 @@
             white-space: pre-wrap;
             max-height: 240px;
             overflow-y: auto;
+            overscroll-behavior: contain;
             font-size: 0.84em;
             margin-bottom: 12px;
             color: var(--texto-principal);
@@ -565,66 +582,69 @@
 </head>
 <body>
 
-    <div class="top-status-bar">
-        <button type="button" class="status-chip-btn" id="btnDiscreetTheme" aria-label="Alternar tema" title="Alternar tema">
-            <span class="status-dot"></span>
-            <span id="statusThemeIcon">🌙</span>
-        </button>
-    </div>
+    <div class="app-scroll-wrapper" id="appScrollWrapper">
+        <div class="top-status-bar">
+            <button type="button" class="status-chip-btn" id="btnDiscreetTheme" aria-label="Alternar tema" title="Alternar tema">
+                <span class="status-dot"></span>
+                <span id="statusThemeIcon">🌙</span>
+            </button>
+        </div>
 
-    <h1>Mandar Atividade</h1>
+        <h1>Mandar Atividade</h1>
 
-    <div class="top-action-bar">
-        <button class="btn-top btn-whatsapp" id="btnWhatsapp">Enviar</button>
-        <button class="btn-top btn-copy" id="btnCopy">Copiar solo</button>
-        <button class="btn-top btn-general" id="btnGeneral">Copiar tudo</button>
-        <button class="btn-top btn-add-accum" id="btnAddAccum">Enviar para nuvem</button>
-        <button class="btn-top btn-view-accum" id="btnViewAccum">Histórico</button>
-        <button class="btn-top btn-import" id="btnImport">Importar</button>
-        <button class="btn-top btn-clear" id="btnClear">Apagar</button>
-    </div>
+        <div class="top-action-bar">
+            <button class="btn-top btn-whatsapp" id="btnWhatsapp">Enviar</button>
+            <button class="btn-top btn-copy" id="btnCopy">Copiar solo</button>
+            <button class="btn-top btn-general" id="btnGeneral">Copiar tudo</button>
+            <button class="btn-top btn-add-accum" id="btnAddAccum">Enviar para nuvem</button>
+            <button class="btn-top btn-view-accum" id="btnViewAccum">Histórico</button>
+            <button class="btn-top btn-import" id="btnImport">Importar</button>
+            <button class="btn-top btn-clear" id="btnClear">Apagar</button>
+        </div>
 
-    <div class="tabs-container" id="tabsContainer"></div>
+        <div class="tabs-container" id="tabsContainer"></div>
 
-    <div class="tab-config-section">
-        <label for="activityNameInput">Nome da Aba:</label>
-        <input type="text" id="activityNameInput" placeholder="Ex: Atividade 1">
-    </div>
+        <div class="tab-config-section">
+            <label for="activityNameInput">Nome da Aba:</label>
+            <input type="text" id="activityNameInput" placeholder="Ex: Atividade 1">
+        </div>
 
-    <div class="section">
-        <div class="section-title">Viatura / Regime e Pessoal</div>
-        <div class="input-grid-2">
-            <div class="input-group">
-                <label for="viatura">Viatura:</label>
-                <input type="text" id="viatura" placeholder="Ex: R-04201">
+        <div class="section">
+            <div class="section-title">Viatura / Regime e Pessoal</div>
+            <div class="input-grid-2">
+                <div class="input-group">
+                    <label for="viatura">Viatura:</label>
+                    <input type="text" id="viatura" placeholder="Ex: R-04201">
+                </div>
+                <div class="input-group">
+                    <label for="regime">Módulo / Regime:</label>
+                    <select id="regime">
+                        <option value="">Selecione...</option>
+                        <option value="Módulo I">Módulo I</option>
+                        <option value="Módulo II">Módulo II</option>
+                        <option value="Módulo I e II">Módulo I e II</option>
+                        <option value="Dejem">Dejem</option>
+                        <option value="CGP">CGP</option>
+                        <option value="TOR">TOR</option>
+                    </select>
+                </div>
             </div>
             <div class="input-group">
-                <label for="regime">Módulo / Regime:</label>
-                <select id="regime">
-                    <option value="">Selecione...</option>
-                    <option value="Módulo I">Módulo I</option>
-                    <option value="Módulo II">Módulo II</option>
-                    <option value="Dejem">Dejem</option>
-                    <option value="CGP">CGP</option>
-                    <option value="TOR">TOR</option>
-                </select>
+                <label for="encarregado">Encarregado (Obrigatório):</label>
+                <input type="text" id="encarregado" placeholder="Digite o nome">
+            </div>
+            <div class="input-group">
+                <label for="motorista">Motorista (Opcional):</label>
+                <input type="text" id="motorista" placeholder="Digite o nome (se houver)">
+            </div>
+            <div class="input-group" style="margin-bottom: 0;">
+                <label for="auxiliar">Auxiliar (Opcional):</label>
+                <input type="text" id="auxiliar" placeholder="Digite o nome">
             </div>
         </div>
-        <div class="input-group">
-            <label for="encarregado">Encarregado (Obrigatório):</label>
-            <input type="text" id="encarregado" placeholder="Digite o nome">
-        </div>
-        <div class="input-group">
-            <label for="motorista">Motorista (Opcional):</label>
-            <input type="text" id="motorista" placeholder="Digite o nome (se houver)">
-        </div>
-        <div class="input-group" style="margin-bottom: 0;">
-            <label for="auxiliar">Auxiliar (Opcional):</label>
-            <input type="text" id="auxiliar" placeholder="Digite o nome">
-        </div>
-    </div>
 
-    <div class="item-list" id="itemList"></div>
+        <div class="item-list" id="itemList"></div>
+    </div>
 
     <!-- Modal Importar (Atividade avulsa ou Geral) -->
     <div class="modal" id="importModal">
@@ -655,10 +675,66 @@
     </div>
 
     <script>
+        // Bloqueia o efeito elástico (rubber-band) no iOS Safari nos limites de rolagem
+        (function preventIosRubberBand() {
+            const wrapper = document.getElementById('appScrollWrapper');
+            let startX = 0;
+            let startY = 0;
+
+            document.addEventListener('touchstart', function(e) {
+                if (e.touches.length === 1) {
+                    startX = e.touches[0].clientX;
+                    startY = e.touches[0].clientY;
+                }
+            }, { passive: true });
+
+            document.addEventListener('touchmove', function(e) {
+                if (e.touches.length !== 1) return;
+
+                const deltaX = e.touches[0].clientX - startX;
+                const deltaY = e.touches[0].clientY - startY;
+
+                // Se estiver dentro da barra horizontal de abas
+                const tabsEl = e.target.closest('.tabs-container');
+                if (tabsEl && Math.abs(deltaX) > Math.abs(deltaY)) {
+                    const atLeft = tabsEl.scrollLeft <= 0;
+                    const atRight = tabsEl.scrollLeft + tabsEl.clientWidth >= tabsEl.scrollWidth - 1;
+                    if ((deltaX > 0 && atLeft) || (deltaX < 0 && atRight)) {
+                        e.preventDefault();
+                    }
+                    return;
+                }
+
+                // Se estiver dentro de uma caixa rolável interna (textarea ou histórico)
+                const innerScroll = e.target.closest('textarea, .accum-preview-box');
+                if (innerScroll) {
+                    const atTop = innerScroll.scrollTop <= 0;
+                    const atBottom = innerScroll.scrollTop + innerScroll.clientHeight >= innerScroll.scrollHeight - 1;
+                    if ((deltaY > 0 && atTop) || (deltaY < 0 && atBottom)) {
+                        e.preventDefault();
+                    }
+                    return;
+                }
+
+                // Bloqueia qualquer arraste lateral fora das abas
+                if (Math.abs(deltaX) > Math.abs(deltaY)) {
+                    e.preventDefault();
+                    return;
+                }
+
+                // Bloqueia elástico vertical no topo e no fim da página
+                const atTop = wrapper.scrollTop <= 0;
+                const atBottom = wrapper.scrollTop + wrapper.clientHeight >= wrapper.scrollHeight - 1;
+                if ((deltaY > 0 && atTop) || (deltaY < 0 && atBottom)) {
+                    e.preventDefault();
+                }
+            }, { passive: false });
+        })();
+
         const THEME_KEY = 'pmrAtividadeTheme';
         const STATE_KEY = 'pmrMultiAtividadeStateV4';
         const ACCUM_KEY = 'pmrAtividadeAcumuladaV1';
-        const REGIME_OPTIONS = ['Módulo I', 'Módulo II', 'Dejem', 'CGP', 'TOR'];
+        const REGIME_OPTIONS = ['Módulo I', 'Módulo II', 'Módulo I e II', 'Dejem', 'CGP', 'TOR'];
         const SPLIT_AI_ITEMS = ['AI com Abordagem', 'AI Revelia'];
         const MODALIDADES = ['AP', 'OA', 'CA', 'MO'];
 
