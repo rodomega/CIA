@@ -4,7 +4,6 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>KM + Rodovias SP</title>
-  <script src="https://jsdelivr.net"></script>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
@@ -27,18 +26,8 @@
       text-align: center;
       box-shadow: 0 10px 25px rgba(0,0,0,0.5);
     }
-    .rodovia-codigo {
-      font-size: 1.65rem;
-      font-weight: 800;
-      color: #38bdf8;
-      letter-spacing: 0.5px;
-    }
-    .rodovia-nome {
-      font-size: 0.85rem;
-      color: #94a3b8;
-      margin-bottom: 16px;
-      min-height: 18px;
-    }
+    .rodovia-codigo { font-size: 1.65rem; font-weight: 800; color: #38bdf8; }
+    .rodovia-nome { font-size: 0.85rem; color: #94a3b8; margin-bottom: 16px; min-height: 18px; }
     .km-box {
       background: #0f172a;
       border-radius: 12px;
@@ -46,18 +35,8 @@
       margin-bottom: 16px;
       border: 1px solid #334155;
     }
-    .km-valor {
-      font-size: 2.8rem;
-      font-weight: 900;
-      color: #22c55e;
-      line-height: 1.1;
-    }
-    .metros-valor {
-      font-size: 1.4rem;
-      font-weight: 700;
-      color: #86efac;
-      margin-top: 4px;
-    }
+    .km-valor { font-size: 2.8rem; font-weight: 900; color: #22c55e; line-height: 1.1; }
+    .metros-valor { font-size: 1.4rem; font-weight: 700; color: #86efac; margin-top: 4px; }
     .sentido {
       background: #334155;
       padding: 10px;
@@ -67,17 +46,14 @@
       color: #f1f5f9;
       margin-bottom: 10px;
     }
-    .status {
-      font-size: 0.75rem;
-      color: #64748b;
-    }
+    .status { font-size: 0.75rem; color: #94a3b8; }
   </style>
 </head>
 <body>
 
 <div class="painel">
-  <div class="rodovia-codigo" id="rodovia">Carregando mapa...</div>
-  <div class="rodovia-nome" id="denominacao">Aguarde a base do DER-SP</div>
+  <div class="rodovia-codigo" id="rodovia">Carregando...</div>
+  <div class="rodovia-nome" id="denominacao">Iniciando mapa e GPS</div>
 
   <div class="km-box">
     <div class="km-valor" id="km">KM ---</div>
@@ -85,101 +61,161 @@
   </div>
 
   <div class="sentido" id="sentido">Sentido: Aguardando GPS...</div>
-  <div class="status" id="status">Iniciando...</div>
+  <div class="status" id="status">Solicitando sinal...</div>
 </div>
 
 <script>
-  let malhaRodoviaria = null;
+  let malha = [];
   let kmAnterior = null;
   let rodoviaAnterior = null;
+  let ultimaPosicao = null;
 
+  // Matemática nativa ultrarrápida (substitui Turf.js com zero peso)
+  function distKm(lon1, lat1, lon2, lat2) {
+    const R = 6371;
+    const dLat = (lat2 - lat1) * Math.PI / 180;
+    const dLon = (lon2 - lon1) * Math.PI / 180;
+    const a = Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+              Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) *
+              Math.sin(dLon / 2) * Math.sin(dLon / 2);
+    return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+  }
+
+  function analisarLinha(lon, lat, coords) {
+    let menorDist = Infinity;
+    let distAcumulada = 0;
+    let distNoMelhorPonto = 0;
+
+    for (let i = 0; i < coords.length - 1; i++) {
+      const [x1, y1] = coords[i];
+      const [x2, y2] = coords[i + 1];
+      const segLen = distKm(x1, y1, x2, y2);
+
+      const dx = x2 - x1;
+      const dy = y2 - y1;
+      const lenSq = dx * dx + dy * dy;
+      let t = lenSq > 0 ? ((lon - x1) * dx + (lat - y1) * dy) / lenSq : 0;
+      t = Math.max(0, Math.min(1, t));
+
+      const projX = x1 + t * dx;
+      const projY = y1 + t * dy;
+      const d = distKm(lon, lat, projX, projY);
+
+      if (d < menorDist) {
+        menorDist = d;
+        distNoMelhorPonto = distAcumulada + (t * segLen);
+      }
+      distAcumulada += segLen;
+    }
+
+    return { dist: menorDist, proporcao: distAcumulada > 0 ? distNoMelhorPonto / distAcumulada : 0 };
+  }
+
+  // 1. Inicia GPS imediatamente (primeiro leitura rápida, depois contínua)
+  iniciarGPS();
+
+  // 2. Carrega e indexa o GeoJSON sem travar a tela
   fetch("./rodovias_sp.geojson")
-    .then(res => {
-      if (!res.ok) throw new Error("HTTP " + res.status + " (Arquivo não encontrado)");
-      return res.json();
+    .then(r => {
+      if (!r.ok) throw new Error("HTTP " + r.status);
+      return r.json();
     })
     .then(data => {
       const features = data.features || [];
-      features.forEach(f => {
+      malha = features.map(f => {
         const p = f.properties || {};
-        p._kmIni = parseFloat(String(p.KmInicial || "0").replace(",", ".")) || 0;
-        p._kmFim = parseFloat(String(p.KmFinal || "0").replace(",", ".")) || 0;
-        try { f._bbox = turf.bbox(f); } catch(e) { f._bbox = [-180, -90, 180, 90]; }
+        const linhas = f.geometry.type === "MultiLineString" ? f.geometry.coordinates : [f.geometry.coordinates];
+        let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+
+        linhas.forEach(linha => {
+          linha.forEach(([x, y]) => {
+            if (x < minX) minX = x;
+            if (y < minY) minY = y;
+            if (x > maxX) maxX = x;
+            if (y > maxY) maxY = y;
+          });
+        });
+
+        return {
+          rodovia: p.Rodovia || "Rodovia SP",
+          nome: p.Denominaca || "Rodovia Estadual",
+          cidade: p.Municipio || "",
+          ori: p.Orientacao || "",
+          kmIni: parseFloat(String(p.KmInicial || "0").replace(",", ".")) || 0,
+          kmFim: parseFloat(String(p.KmFinal || "0").replace(",", ".")) || 0,
+          linhas,
+          bbox: [minX, minY, maxX, maxY]
+        };
       });
 
-      malhaRodoviaria = features;
-      document.getElementById("rodovia").innerText = "Buscando GPS...";
-      document.getElementById("denominacao").innerText = `${malhaRodoviaria.length} trechos carregados`;
-      iniciarGPS();
+      document.getElementById("denominacao").innerText = `${malha.length} trechos prontos`;
+      if (ultimaPosicao) calcularPosicao(ultimaPosicao.lon, ultimaPosicao.lat, ultimaPosicao.acc);
     })
     .catch(err => {
-      document.getElementById("rodovia").innerText = "Erro no mapa";
+      document.getElementById("rodovia").innerText = "Erro no arquivo";
       document.getElementById("denominacao").innerText = err.message;
     });
 
-  function atualizarPainel(lon, lat, precisao) {
-    if (!malhaRodoviaria) return;
-    const pontoAtual = turf.point([lon, lat]);
+  function calcularPosicao(lon, lat, acc) {
+    ultimaPosicao = { lon, lat, acc };
+    if (malha.length === 0) {
+      document.getElementById("rodovia").innerText = "GPS OK";
+      document.getElementById("status").innerText = `Sinal ativo (±${acc}m) • Lendo mapa...`;
+      return;
+    }
 
-    let melhorTrecho = null;
-    let menorDistancia = Infinity;
-    let pontoMaisProximo = null;
-
+    let melhor = null;
+    let menorDist = Infinity;
+    let melhorProp = 0;
     const margem = 0.03;
-    malhaRodoviaria.forEach(trecho => {
-      const [minX, minY, maxX, maxY] = trecho._bbox;
-      if (lon >= (minX - margem) && lon <= (maxX + margem) &&
-          lat >= (minY - margem) && lat <= (maxY + margem)) {
-        try {
-          const snapped = turf.nearestPointOnLine(trecho, pontoAtual, { units: "kilometers" });
-          if (snapped.properties.dist < menorDistancia) {
-            menorDistancia = snapped.properties.dist;
-            melhorTrecho = trecho;
-            pontoMaisProximo = snapped;
+
+    for (let i = 0; i < malha.length; i++) {
+      const t = malha[i];
+      const [minX, minY, maxX, maxY] = t.bbox;
+      if (lon >= minX - margem && lon <= maxX + margem && lat >= minY - margem && lat <= maxY + margem) {
+        for (let j = 0; j < t.linhas.length; j++) {
+          const res = analisarLinha(lon, lat, t.linhas[j]);
+          if (res.dist < menorDist) {
+            menorDist = res.dist;
+            melhor = t;
+            melhorProp = res.proporcao;
           }
-        } catch (e) {}
+        }
       }
-    });
+    }
 
-    if (melhorTrecho && menorDistancia <= 0.20) {
-      const p = melhorTrecho.properties;
-      const comprimentoGeo = turf.length(melhorTrecho, { units: "kilometers" });
-      const distPercorridaGeo = pontoMaisProximo.properties.location;
-      const proporcao = comprimentoGeo > 0 ? (distPercorridaGeo / comprimentoGeo) : 0;
-      const kmExato = p._kmIni + (proporcao * (p._kmFim - p._kmIni));
-
+    if (melhor && menorDist <= 0.25) {
+      const kmExato = melhor.kmIni + melhorProp * (melhor.kmFim - melhor.kmIni);
       const kmInteiro = Math.floor(kmExato);
       const metros = Math.round((kmExato - kmInteiro) * 1000);
 
-      document.getElementById("rodovia").innerText = p.Rodovia || "Rodovia SP";
-      document.getElementById("denominacao").innerText = `${p.Denominaca || "Rodovia Estadual"} • ${p.Municipio || ""}`;
+      document.getElementById("rodovia").innerText = melhor.rodovia;
+      document.getElementById("denominacao").innerText = `${melhor.nome} • ${melhor.cidade}`;
       document.getElementById("km").innerText = `KM ${kmInteiro}`;
       document.getElementById("metros").innerText = `+ ${metros.toString().padStart(3, "0")} m`;
 
-      if (rodoviaAnterior === p.Rodovia && kmAnterior !== null) {
+      if (rodoviaAnterior === melhor.rodovia && kmAnterior !== null) {
         const diff = kmExato - kmAnterior;
         if (Math.abs(diff) >= 0.008) {
-          let textoSentido = diff > 0 ? "Crescente (Interior / Norte)" : "Decrescente (Capital / Sul)";
-          if (p.Orientacao === "Radial") {
-            textoSentido = diff > 0 ? "Sentido Interior (KM Crescente)" : "Sentido Capital (KM Decrescente)";
-          }
-          document.getElementById("sentido").innerText = textoSentido;
+          let s = diff > 0 ? "Crescente (Interior / Norte)" : "Decrescente (Capital / Sul)";
+          if (melhor.ori === "Radial") s = diff > 0 ? "Sentido Interior (KM Crescente)" : "Sentido Capital (KM Decrescente)";
+          document.getElementById("sentido").innerText = s;
           kmAnterior = kmExato;
         }
       } else {
         kmAnterior = kmExato;
-        rodoviaAnterior = p.Rodovia;
+        rodoviaAnterior = melhor.rodovia;
         document.getElementById("sentido").innerText = "Sentido: Calculando movimento...";
       }
 
-      document.getElementById("status").innerText = `Distância do eixo: ${Math.round(menorDistancia * 1000)}m | Precisão GPS: ±${precisao}m`;
+      document.getElementById("status").innerText = `Distância da pista: ${Math.round(menorDist * 1000)}m | GPS: ±${acc}m`;
     } else {
       document.getElementById("rodovia").innerText = "Fora de rodovia SP";
-      document.getElementById("denominacao").innerText = menorDistancia < 999 ? `Rodovia mais próxima a ${menorDistancia.toFixed(1)} km` : "Nenhuma rodovia estadual próxima";
+      document.getElementById("denominacao").innerText = menorDist < 999 ? `Pista mais próxima a ${menorDist.toFixed(1)} km` : "Nenhuma rodovia estadual próxima";
       document.getElementById("km").innerText = "KM ---";
       document.getElementById("metros").innerText = "+ --- m";
       document.getElementById("sentido").innerText = "Sentido: ---";
-      document.getElementById("status").innerText = `GPS ativo (±${precisao}m)`;
+      document.getElementById("status").innerText = `GPS ativo (±${acc}m) • Lat: ${lat.toFixed(4)}, Lon: ${lon.toFixed(4)}`;
       kmAnterior = null;
     }
   }
@@ -190,20 +226,25 @@
       return;
     }
 
-    document.getElementById("status").innerText = "Obtendo posição GPS...";
+    // Leitura rápida imediata (usa rede/Wi-Fi/GPS cacheado para responder em 1s)
+    navigator.geolocation.getCurrentPosition(
+      pos => calcularPosicao(pos.coords.longitude, pos.coords.latitude, Math.round(pos.coords.accuracy)),
+      () => {},
+      { enableHighAccuracy: false, maximumAge: 30000, timeout: 5000 }
+    );
 
+    // Rastreamento contínuo em alta precisão
     navigator.geolocation.watchPosition(
-      (pos) => atualizarPainel(pos.coords.longitude, pos.coords.latitude, Math.round(pos.coords.accuracy)),
-      (err) => {
-        if (err.code === 1) {
-          document.getElementById("status").innerText = "Permissão de localização negada no navegador.";
-        } else if (err.code === 2) {
-          document.getElementById("status").innerText = "Sinal de GPS indisponível no momento.";
-        } else {
-          document.getElementById("status").innerText = "Buscando satélites GPS (aguarde)...";
-        }
+      pos => calcularPosicao(pos.coords.longitude, pos.coords.latitude, Math.round(pos.coords.accuracy)),
+      err => {
+        const msgs = {
+          1: "Permissão de localização bloqueada no navegador.",
+          2: "Sinal de GPS indisponível (verifique se o GPS do celular está ligado).",
+          3: "Tempo esgotado buscando satélites (tente em local aberto)."
+        };
+        document.getElementById("status").innerText = msgs[err.code] || "Erro ao ler GPS.";
       },
-      { enableHighAccuracy: true, maximumAge: 2000, timeout: 20000 }
+      { enableHighAccuracy: true, maximumAge: 1000, timeout: 15000 }
     );
   }
 </script>
