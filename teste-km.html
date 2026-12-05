@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>KM + Rodovias SP</title>
-  <script src="https://unpkg.com"></script>
+  <script src="https://jsdelivr.net"></script>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
@@ -69,7 +69,7 @@
     }
     .info-extra {
       font-size: 0.78rem;
-      color: #64748b;
+      color: #94a3b8;
     }
   </style>
 </head>
@@ -94,10 +94,11 @@
   let rodoviaAnterior = null;
 
   function extrairDadosKMZ(feature) {
-    if (feature.properties._parsed) return feature.properties._parsed;
+    if (feature.properties && feature.properties._parsed) return feature.properties._parsed;
 
+    const props = feature.properties || {};
     const dados = {
-      rodovia: feature.properties.name || "Desconhecida",
+      rodovia: props.name || "Desconhecida",
       kmInicial: 0,
       kmFinal: 0,
       extensao: 0,
@@ -106,7 +107,7 @@
       orientacao: ""
     };
 
-    const desc = feature.properties.description;
+    const desc = props.description;
     const htmlStr = typeof desc === "object" && desc !== null ? desc.value : desc;
 
     if (htmlStr) {
@@ -131,25 +132,29 @@
       });
     }
 
-    feature.properties._parsed = dados;
+    if (feature.properties) feature.properties._parsed = dados;
     return dados;
   }
 
-  fetch("rodovias_sp.geojson.json")
-    .then(res => res.json())
+  fetch("./rodovias_sp.geojson.json")
+    .then(res => {
+      if (!res.ok) throw new Error("HTTP " + res.status + " (Arquivo não encontrado)");
+      return res.json();
+    })
     .then(data => {
-      data.features.forEach(f => {
+      const features = data.features || [];
+      features.forEach(f => {
         extrairDadosKMZ(f);
-        f._bbox = turf.bbox(f);
+        try { f._bbox = turf.bbox(f); } catch(e) { f._bbox = [-180, -90, 180, 90]; }
       });
-      malhaRodoviaria = data.features;
+      malhaRodoviaria = features;
       document.getElementById("rodovia").innerText = "Buscando sinal GPS...";
       document.getElementById("denominacao").innerText = `${malhaRodoviaria.length} trechos carregados`;
       iniciarGPS();
     })
     .catch(err => {
-      document.getElementById("rodovia").innerText = "Erro no arquivo";
-      document.getElementById("denominacao").innerText = "Verifique se rodovias_sp.geojson.json está na mesma pasta";
+      document.getElementById("rodovia").innerText = "Erro no carregamento";
+      document.getElementById("denominacao").innerText = err.message;
     });
 
   function iniciarGPS() {
