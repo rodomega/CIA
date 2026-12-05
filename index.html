@@ -44,6 +44,8 @@
     --titleTransform:uppercase;
     --stackWidth:146px;
     --stackBottomSpace:195px;
+    --kmWidgetHeight:136px;
+    --kmCropOffset:-18px;
 }
 *{
     box-sizing:border-box;
@@ -174,6 +176,81 @@ body{
     font-weight:500;
 }
 
+/* TELINHA INFERIOR KM PLUS (RODOVIA / KM / METROS) */
+.km-bottom-widget{
+    position:fixed;
+    left:10px;
+    right:calc(var(--stackWidth) + 18px);
+    bottom:max(10px, env(safe-area-inset-bottom, 10px));
+    z-index:940;
+    background:rgba(15,23,42,.94);
+    border:1px solid rgba(56,189,248,.38);
+    border-radius:14px;
+    box-shadow:0 6px 18px rgba(0,0,0,.45);
+    backdrop-filter:blur(8px);
+    -webkit-backdrop-filter:blur(8px);
+    overflow:hidden;
+    transition:height .2s ease, max-width .2s ease;
+}
+.km-widget-bar{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:6px;
+    padding:5px 9px;
+    background:rgba(2,132,199,.18);
+    border-bottom:1px solid rgba(255,255,255,.1);
+}
+.km-widget-title{
+    font-size:0.68rem;
+    font-weight:700;
+    letter-spacing:0.6px;
+    text-transform:uppercase;
+    color:var(--accent);
+    white-space:nowrap;
+    overflow:hidden;
+    text-overflow:ellipsis;
+}
+.km-widget-actions{
+    display:flex;
+    align-items:center;
+    gap:4px;
+    flex-shrink:0;
+}
+.km-mini-btn{
+    background:rgba(255,255,255,.08);
+    border:1px solid rgba(255,255,255,.16);
+    color:#f8fafc;
+    border-radius:6px;
+    padding:2px 6px;
+    font-size:0.66rem;
+    font-weight:600;
+    cursor:pointer;
+    line-height:1.15;
+}
+.km-mini-btn:active{transform:scale(.94)}
+.km-viewport{
+    position:relative;
+    width:100%;
+    height:var(--kmWidgetHeight);
+    overflow:hidden;
+    background:#020617;
+}
+.km-viewport iframe{
+    width:100%;
+    height:520px;
+    border:0;
+    display:block;
+    margin-top:var(--kmCropOffset);
+}
+.km-bottom-widget.minimized .km-viewport{
+    display:none;
+}
+.km-bottom-widget.expanded{
+    max-width:440px;
+    --kmWidgetHeight:260px;
+}
+
 /* PILHA INFERIOR DIREITA UNIFORMIZADA */
 .bottom-right-stack{
     position:fixed;
@@ -256,10 +333,15 @@ body{
 @media(max-width: 390px) {
     :root{
         --stackWidth:132px;
-        --stackBottomSpace:182px;
+        --stackBottomSpace:195px;
+        --kmWidgetHeight:124px;
     }
     body{
         padding:max(8px, env(safe-area-inset-top, 8px)) 8px max(8px, env(safe-area-inset-bottom, 8px));
+    }
+    .km-bottom-widget{
+        left:8px;
+        right:calc(var(--stackWidth) + 14px);
     }
     .grid-apps{
         gap:min(var(--appGap), 13px) 6px;
@@ -367,9 +449,10 @@ hr.sep{border:0;border-top:1px solid var(--border);margin:12px 0}
     :root{
         --stackWidth:168px;
         --stackBottomSpace:36px;
+        --kmWidgetHeight:150px;
     }
     html, body{height:auto;min-height:100%;overflow:auto}
-    body{padding:24px}
+    body{padding:24px 24px 190px}
     .phone-container{max-width:850px;height:auto}
     .header{padding:20px 8px 22px;min-height:76px}
     .grid-apps{
@@ -384,6 +467,12 @@ hr.sep{border:0;border-top:1px solid var(--border);margin:12px 0}
         font-size:26px;
     }
     .app-name{font-size:0.78rem}
+    .km-bottom-widget{
+        left:18px;
+        right:auto;
+        width:min(430px, calc(100vw - 215px));
+        bottom:18px;
+    }
     .bottom-right-stack{right:18px;bottom:18px;gap:7px}
     .stack-btn{font-size:0.84rem;padding:8px 12px}
     #coordLivePanel{font-size:0.76rem}
@@ -402,6 +491,26 @@ hr.sep{border:0;border-top:1px solid var(--border);margin:12px 0}
 
     <div class="grid-apps" id="appGrid">
         <div class="loading-text">Carregando aplicativos...</div>
+    </div>
+</div>
+
+<!-- TELINHA INFERIOR COM RODOVIA, KM E METROS (KM PLUS) -->
+<div class="km-bottom-widget" id="kmPlusBottomWidget">
+    <div class="km-widget-bar">
+        <span class="km-widget-title">🛣️ Rodovia • KM • Metros</span>
+        <div class="km-widget-actions">
+            <button class="km-mini-btn" type="button" id="kmExpandBtn" onclick="alternarExpandirKmWidget()" title="Expandir/Reduzir visor">⤢</button>
+            <button class="km-mini-btn" type="button" id="kmToggleBtn" onclick="alternarMinimizarKmWidget()" title="Minimizar/Mostrar visor">—</button>
+        </div>
+    </div>
+    <div class="km-viewport">
+        <iframe
+            id="kmPlusIframe"
+            src="https://kmplus-a935c.web.app/app.html"
+            allow="geolocation"
+            scrolling="no"
+            title="Rodovia, KM e Metros">
+        </iframe>
     </div>
 </div>
 
@@ -880,16 +989,44 @@ let manifestBlobUrl = "";
 const $ = id => document.getElementById(id);
 
 /* =========================================================
-   AJUSTE DE ESPAÇO INFERIOR PARA A PILHA FIXA NÃO COBRIR APPS
+   CONTROLE DA TELINHA KM PLUS NA PARTE INFERIOR
+   ========================================================= */
+window.alternarMinimizarKmWidget = function() {
+    const widget = $("kmPlusBottomWidget");
+    const btn = $("kmToggleBtn");
+    if (!widget || !btn) return;
+    widget.classList.remove("expanded");
+    const isMin = widget.classList.toggle("minimized");
+    btn.textContent = isMin ? "+" : "—";
+    sincronizarEspacoPilhaInferior();
+};
+
+window.alternarExpandirKmWidget = function() {
+    const widget = $("kmPlusBottomWidget");
+    const toggleBtn = $("kmToggleBtn");
+    if (!widget) return;
+    widget.classList.remove("minimized");
+    if (toggleBtn) toggleBtn.textContent = "—";
+    widget.classList.toggle("expanded");
+    sincronizarEspacoPilhaInferior();
+};
+
+/* =========================================================
+   AJUSTE DE ESPAÇO INFERIOR PARA A PILHA FIXA E TELINHA KM
    ========================================================= */
 function sincronizarEspacoPilhaInferior() {
     const stack = $("bottomRightStack");
+    const widget = $("kmPlusBottomWidget");
     if (!stack || window.innerWidth >= 768) {
         document.documentElement.style.removeProperty("--stackBottomSpace");
         return;
     }
-    const rect = stack.getBoundingClientRect();
-    const alturaSegura = Math.max(150, Math.ceil(rect.height + 24));
+    const stackRect = stack.getBoundingClientRect();
+    const widgetRect = widget ? widget.getBoundingClientRect() : null;
+    const maiorAltura = widgetRect
+        ? Math.max(stackRect.height, widgetRect.height)
+        : stackRect.height;
+    const alturaSegura = Math.max(150, Math.ceil(maiorAltura + 24));
     document.documentElement.style.setProperty("--stackBottomSpace", `${alturaSegura}px`);
 }
 
