@@ -43,7 +43,7 @@
     --titleWordSpacing:0px;
     --titleTransform:uppercase;
     --stackWidth:clamp(112px, 31vw, 146px);
-    --stackBottomSpace:225px;
+    --stackBottomSpace:245px;
     --kmWidgetHeight:clamp(132px, 22vh, 168px);
     --kmCropOffset:-74px;
 }
@@ -292,6 +292,12 @@ body{
 .stack-btn:active{transform:scale(.96)}
 .stack-btn:hover{border-color:rgba(255,255,255,.35);color:#fff}
 
+#geoCepBtn.copiado{
+    background:rgba(34,197,94,.92);
+    border-color:rgba(34,197,94,.98);
+    color:#fff;
+}
+
 #coordLivePanel{
     flex-direction:column;
     align-items:flex-start;
@@ -337,7 +343,7 @@ body{
 @media(max-width: 390px) {
     :root{
         --stackWidth:114px;
-        --stackBottomSpace:215px;
+        --stackBottomSpace:235px;
         --kmWidgetHeight:142px;
         --kmCropOffset:-74px;
     }
@@ -535,6 +541,8 @@ hr.sep{border:0;border-top:1px solid var(--border);margin:12px 0}
 
 <div class="bottom-right-stack" id="bottomRightStack">
     <button id="editPageBtn" class="stack-btn" type="button" onclick="abrirAcessoEdicaoPagina()">✏️ Editar página</button>
+
+    <button id="geoCepBtn" class="stack-btn" type="button" title="Toque para buscar e copiar o CEP atual">📮 GeoCEP</button>
 
     <div id="coordLivePanel" class="stack-btn" title="Toque para copiar coordenadas">
         <div class="coord-line"><span class="coord-label">LAT</span><span id="liveLat">--</span></div>
@@ -2280,12 +2288,14 @@ window.fecharModais = function() {
     document.querySelectorAll(".modal-overlay").forEach(m => m.style.display = "none");
 };
 
-/* GPS EM DUAS LINHAS (LAT EM CIMA / LNG EM BAIXO) + ATUALIZAÇÃO AO VOLTAR PARA A TELA */
+/* GPS EM DUAS LINHAS (LAT EM CIMA / LNG EM BAIXO) + GEOCEP AO CLICAR */
 let ultimasCoords = null;
+let ultimaPosicaoRaw = null;
 let ultimaPrecisaoGps = 0;
 
 function aplicarPosicaoGPS(pos) {
     const c = pos.coords;
+    ultimaPosicaoRaw = { lat: c.latitude, lng: c.longitude };
     ultimasCoords = `${c.latitude.toFixed(6)}, ${c.longitude.toFixed(6)}`;
     ultimaPrecisaoGps = Math.round(c.accuracy);
     $("liveLat").textContent = c.latitude.toFixed(5);
@@ -2293,9 +2303,62 @@ function aplicarPosicaoGPS(pos) {
     $("liveAcc").textContent = `±${ultimaPrecisaoGps}m`;
 }
 
+async function buscarECopiarCepAtual() {
+    const btn = $("geoCepBtn");
+    if (!btn || btn.dataset.buscando === "1") return;
+
+    if (!ultimaPosicaoRaw) {
+        btn.textContent = "📮 Sem GPS";
+        setTimeout(() => { btn.textContent = "📮 GeoCEP"; }, 1400);
+        return;
+    }
+
+    btn.dataset.buscando = "1";
+    const textoOriginal = btn.textContent;
+    btn.textContent = "📮 Buscando...";
+
+    try {
+        const { lat, lng } = ultimaPosicaoRaw;
+        const url = `https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${encodeURIComponent(lat)}&lon=${encodeURIComponent(lng)}&addressdetails=1`;
+        const resp = await fetch(url, { headers: { "Accept": "application/json" } });
+        if (!resp.ok) throw new Error("HTTP");
+        const data = await resp.json();
+
+        const cepBruto = String(data?.address?.postcode || "").trim();
+        const digitos = cepBruto.replace(/\D/g, "");
+        const cepFormatado = digitos.length === 8
+            ? `${digitos.slice(0, 5)}-${digitos.slice(5)}`
+            : cepBruto;
+
+        if (!cepFormatado) {
+            btn.textContent = "📮 Sem CEP";
+            setTimeout(() => { btn.textContent = "📮 GeoCEP"; }, 1500);
+            return;
+        }
+
+        await navigator.clipboard.writeText(cepFormatado);
+        btn.classList.add("copiado");
+        btn.textContent = `✓ ${cepFormatado}`;
+        setTimeout(() => {
+            btn.classList.remove("copiado");
+            btn.textContent = "📮 GeoCEP";
+        }, 1800);
+    } catch {
+        btn.textContent = "📮 Erro CEP";
+        setTimeout(() => { btn.textContent = textoOriginal || "📮 GeoCEP"; }, 1500);
+    } finally {
+        btn.dataset.buscando = "0";
+    }
+}
+
 (function iniciarGPSLive() {
     const panel = $("coordLivePanel");
     const accEl = $("liveAcc");
+    const cepBtn = $("geoCepBtn");
+
+    if (cepBtn) {
+        cepBtn.addEventListener("click", buscarECopiarCepAtual);
+    }
 
     if (!navigator.geolocation) {
         accEl.textContent = "off";
