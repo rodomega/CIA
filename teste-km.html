@@ -94,7 +94,6 @@
   let rodoviaAnterior = null;
   let ultimaPosicao = null;
 
-  // Distância geodésica exata (Haversine)
   function distKm(lon1, lat1, lon2, lat2) {
     const R = 6371.0088;
     const dLat = (lat2 - lat1) * Math.PI / 180;
@@ -105,7 +104,6 @@
     return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
   }
 
-  // Calcula direção cardeal real da via
   function calcularRumoCardeal(lon1, lat1, lon2, lat2) {
     const dLon = (lon2 - lon1) * Math.PI / 180;
     const y = Math.sin(dLon) * Math.cos(lat2 * Math.PI / 180);
@@ -119,7 +117,6 @@
     return "Oeste";
   }
 
-  // Projeção ortogonal corrigida pela latitude (evita distorção de escala)
   function analisarLinha(lon, lat, coords) {
     let menorDist = Infinity;
     let distAcumulada = 0;
@@ -297,3 +294,7 @@
       { enableHighAccuracy: true, maximumAge: 1000, timeout: 15000 }
     );
   }
+</script>
+
+</body>
+</html>
