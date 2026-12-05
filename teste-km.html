@@ -93,7 +93,6 @@
   let kmAnterior = null;
   let rodoviaAnterior = null;
 
-  // ATENÇÃO: Se no seu GitHub o arquivo ficar com .json no final, mude para "./rodovias_sp.geojson.json"
   fetch("./rodovias_sp.geojson")
     .then(res => {
       if (!res.ok) throw new Error("HTTP " + res.status + " (Arquivo não encontrado)");
@@ -126,7 +125,6 @@
     let menorDistancia = Infinity;
     let pontoMaisProximo = null;
 
-    // Filtro rápido por caixa delimitadora (~3 km de margem)
     const margem = 0.03;
     malhaRodoviaria.forEach(trecho => {
       const [minX, minY, maxX, maxY] = trecho._bbox;
@@ -143,7 +141,6 @@
       }
     });
 
-    // Considera na rodovia se estiver a menos de 200m (0.20 km) do eixo
     if (melhorTrecho && menorDistancia <= 0.20) {
       const p = melhorTrecho.properties;
       const comprimentoGeo = turf.length(melhorTrecho, { units: "kilometers" });
@@ -159,7 +156,6 @@
       document.getElementById("km").innerText = `KM ${kmInteiro}`;
       document.getElementById("metros").innerText = `+ ${metros.toString().padStart(3, "0")} m`;
 
-      // Calcula sentido ao detectar deslocamento mínimo de 8 metros (0.008 km)
       if (rodoviaAnterior === p.Rodovia && kmAnterior !== null) {
         const diff = kmExato - kmAnterior;
         if (Math.abs(diff) >= 0.008) {
@@ -196,7 +192,6 @@
 
     document.getElementById("status").innerText = "Obtendo posição GPS...";
 
-    // Pega leitura contínua em alta precisão
     navigator.geolocation.watchPosition(
       (pos) => atualizarPainel(pos.coords.longitude, pos.coords.latitude, Math.round(pos.coords.accuracy)),
       (err) => {
