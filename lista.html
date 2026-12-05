@@ -19,6 +19,8 @@ main{width:min(100% - 24px,1050px);margin:22px auto}
 h2{font-size:20px;margin:0 0 14px;border-bottom:2px solid var(--amarelo);padding-bottom:9px}
 label{display:block;font-size:13px;font-weight:bold;margin-bottom:5px}
 input,select{width:100%;padding:11px 12px;border:1px solid #ccc;border-radius:7px;font-size:15px;background:#fff;color:#222}
+input[type="checkbox"].chk-ok{width:20px;height:20px;margin:0;cursor:pointer;accent-color:var(--verde);vertical-align:middle}
+tr.linha-ok td{background:#eefbf3}
 button{border:0;border-radius:7px;padding:11px 15px;margin:4px 4px 4px 0;font-weight:bold;cursor:pointer;background:var(--amarelo);color:#222;font-size:13px}
 button.secundario{background:#555;color:#fff}
 button.sucesso{background:var(--verde);color:#fff}
@@ -137,6 +139,7 @@ import {
   getDocs,
   getDoc,
   setDoc,
+  updateDoc,
   deleteDoc,
   doc,
   query,
@@ -462,7 +465,8 @@ async function carregarPedidos() {
         quantidade: qtd,
         valorTotal: val > 0 ? val : qtd * VALOR_UNITARIO,
         comprovanteUrl: String(d.comprovanteUrl || "").trim(),
-        comprovanteTipo: String(d.comprovanteTipo || "").trim()
+        comprovanteTipo: String(d.comprovanteTipo || "").trim(),
+        conferidoOk: Boolean(d.conferidoOk)
       };
     });
 
@@ -556,6 +560,27 @@ $("modalComprovante").addEventListener("click", (e) => {
   if (e.target === $("modalComprovante")) fecharModalComprovante();
 });
 
+async function alternarOk(pedidoId, marcado, checkboxEl, trEl) {
+  const item = pedidos.find((x) => x.id === pedidoId);
+  if (!item) return;
+
+  const anterior = item.conferidoOk;
+  item.conferidoOk = marcado;
+  if (trEl) trEl.classList.toggle("linha-ok", marcado);
+
+  try {
+    await updateDoc(doc(db, COLECAO_PEDIDOS, pedidoId), {
+      conferidoOk: marcado
+    });
+  } catch (err) {
+    console.error(err);
+    item.conferidoOk = anterior;
+    if (checkboxEl) checkboxEl.checked = anterior;
+    if (trEl) trEl.classList.toggle("linha-ok", anterior);
+    setStatus("statusAcoes", "Erro ao salvar OK: " + (err.message || err));
+  }
+}
+
 async function excluirPedido(pedido) {
   if (!pedido || !pedido.id) return;
   if (!confirm(`Excluir o pedido de ${pedido.graduacao} ${pedido.nomeGuerra}?`)) return;
@@ -615,6 +640,7 @@ function renderizarLista() {
       <div class="table-wrap"><table>
         <thead>
           <tr>
+            <th>OK</th>
             <th>Graduação</th>
             <th>RE</th>
             <th>Nome de Guerra</th>
@@ -631,7 +657,8 @@ function renderizarLista() {
           ? `<button type="button" class="sucesso btn-mini btn-ver-comp" data-id="${esc(p.id)}">VER</button>`
           : `<span style="color:#888">Sem anexo</span>`;
 
-        html += `<tr>
+        html += `<tr class="${p.conferidoOk ? "linha-ok" : ""}">
+          <td><input type="checkbox" class="chk-ok" data-id="${esc(p.id)}" ${p.conferidoOk ? "checked" : ""} aria-label="OK"></td>
           <td>${esc(p.graduacao)}</td>
           <td>${esc(p.re)}</td>
           <td>${esc(p.nomeGuerra)}</td>
@@ -648,6 +675,14 @@ function renderizarLista() {
   }
 
   $("listaAgrupada").innerHTML = html;
+
+  document.querySelectorAll(".chk-ok").forEach((chk) => {
+    chk.addEventListener("change", () => {
+      const id = chk.getAttribute("data-id");
+      const tr = chk.closest("tr");
+      alternarOk(id, chk.checked, chk, tr);
+    });
+  });
 
   document.querySelectorAll(".btn-ver-comp").forEach((btn) => {
     btn.addEventListener("click", () => {
@@ -674,8 +709,9 @@ function montarTextoCopia() {
     for (const gc of go.cias) {
       linhas.push("  [" + gc.cia + "]");
       gc.itens.forEach((p, idx) => {
+        const okTxt = p.conferidoOk ? "[OK] " : "";
         const comp = p.comprovanteUrl ? ` | Comprovante: ${p.comprovanteUrl}` : "";
-        linhas.push(`    ${idx + 1}. ${p.graduacao} | RE: ${p.re} | ${p.nomeGuerra} | ${p.nomeCompleto} | Qtd: ${p.quantidade} | Valor: ${formatarMoeda(calcularValorItem(p))}${comp}`);
+        linhas.push(`    ${idx + 1}. ${okTxt}${p.graduacao} | RE: ${p.re} | ${p.nomeGuerra} | ${p.nomeCompleto} | Qtd: ${p.quantidade} | Valor: ${formatarMoeda(calcularValorItem(p))}${comp}`);
       });
     }
   }
@@ -737,9 +773,9 @@ $("btnGerarPdf").addEventListener("click", () => {
       docPdf.text("CIA: " + gc.cia, 16, y);
       docPdf.autoTable({
         startY: y + 2,
-        head: [["Graduação", "RE", "Nome de Guerra", "Nome completo", "Qtd", "Valor a pagar", "Pix"]],
+        head: [["OK", "Graduação", "RE", "Nome de Guerra", "Nome completo", "Qtd", "Valor a pagar", "Pix"]],
         body: gc.itens.map((p) => [
-          p.graduacao, p.re, p.nomeGuerra, p.nomeCompleto,
+          p.conferidoOk ? "OK" : "", p.graduacao, p.re, p.nomeGuerra, p.nomeCompleto,
           String(p.quantidade), formatarMoeda(calcularValorItem(p)),
           p.comprovanteUrl ? "Anexado" : "Pendente"
         ]),
@@ -768,6 +804,7 @@ $("btnGerarExcel").addEventListener("click", () => {
     for (const gc of go.cias) {
       for (const p of gc.itens) {
         rows.push({
+          "OK": p.conferidoOk ? "OK" : "",
           "OPM": go.opm,
           "CIA": gc.cia,
           "Graduação": p.graduacao,
@@ -784,7 +821,7 @@ $("btnGerarExcel").addEventListener("click", () => {
   }
   const wb = XLSX.utils.book_new();
   const ws = XLSX.utils.json_to_sheet(rows);
-  ws["!cols"] = [{ wch: 18 }, { wch: 14 }, { wch: 17 }, { wch: 16 }, { wch: 22 }, { wch: 32 }, { wch: 12 }, { wch: 18 }, { wch: 18 }, { wch: 45 }];
+  ws["!cols"] = [{ wch: 6 }, { wch: 18 }, { wch: 14 }, { wch: 17 }, { wch: 16 }, { wch: 22 }, { wch: 32 }, { wch: 12 }, { wch: 18 }, { wch: 18 }, { wch: 45 }];
   XLSX.utils.book_append_sheet(wb, ws, "Pedidos Bone PMRv");
   XLSX.writeFile(wb, "Lista_Bone_PMRv.xlsx");
   setStatus("statusAcoes", "Arquivo Excel gerado com sucesso.");
