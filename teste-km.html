@@ -2,618 +2,612 @@
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
   <title>KM + Rodovias SP</title>
   <meta name="theme-color" content="#0f172a">
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
-    body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: linear-gradient(145deg, #0f172a, #1e293b);
-      color: #f8fafc;
-      min-height: 100vh;
-      min-height: 100dvh;
-      padding: max(14px, env(safe-area-inset-top, 14px)) 14px max(20px, env(safe-area-inset-bottom, 20px));
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-    }
 
-    .app-shell {
+    html, body {
       width: 100%;
-      max-width: 760px;
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
+      height: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      overscroll-behavior: none;
+      touch-action: none;
+      background: #0f172a;
+      color: #f8fafc;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     }
 
-    .topo-app {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      background: rgba(15, 23, 42, 0.85);
-      border: 1px solid #334155;
-      border-radius: 14px;
-      padding: 12px 16px;
-    }
-
-    .topo-titulo {
-      font-size: 1.05rem;
-      font-weight: 800;
-      color: #38bdf8;
-      letter-spacing: 0.4px;
-    }
-
-    .topo-sub {
-      font-size: 0.75rem;
-      color: #94a3b8;
-      margin-top: 2px;
-    }
-
-    .btn-acao {
-      background: #0284c7;
-      color: #fff;
-      border: 0;
-      border-radius: 9px;
-      padding: 7px 11px;
-      font-size: 0.75rem;
-      font-weight: 700;
-      cursor: pointer;
-      text-decoration: none;
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-      white-space: nowrap;
-    }
-    .btn-acao:active { transform: scale(0.96); }
-    .btn-acao.sec { background: #334155; color: #f8fafc; }
-
-    .quadrados-grid {
+    .tela-dividida {
+      width: 100%;
+      height: 100%;
+      padding: max(8px, env(safe-area-inset-top, 8px)) 10px max(8px, env(safe-area-inset-bottom, 8px));
       display: grid;
-      grid-template-columns: 1fr;
-      gap: 16px;
+      grid-template-rows: 1fr 1fr;
+      gap: 8px;
+      overflow: hidden;
     }
 
-    @media (min-width: 680px) {
-      .quadrados-grid {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
+    @media (min-width: 700px) {
+      .tela-dividida {
+        grid-template-rows: 1fr;
+        grid-template-columns: 1fr 1fr;
+        max-width: 920px;
+        margin: 0 auto;
       }
     }
 
-    /* QUADRADO / CARD PADRÃO DOS DOIS LOCAIS */
-    .painel {
+    .metade {
+      min-height: 0;
+      min-width: 0;
       background: #1e293b;
-      border: 2px solid #22c55e;
+      border: 1.5px solid #334155;
       border-radius: 18px;
-      padding: 16px;
-      text-align: center;
-      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.45);
+      padding: 8px 10px;
       display: flex;
       flex-direction: column;
-      justify-content: space-between;
-      gap: 12px;
+      overflow: hidden;
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.4);
     }
 
-    .painel.kmplus-card {
-      border-color: #38bdf8;
-    }
+    .metade.malha { border-color: #22c55e; }
+    .metade.kmplus { border-color: #38bdf8; }
 
-    .card-header {
+    .barra-metade {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
-      border-bottom: 1px solid #334155;
-      padding-bottom: 8px;
+      gap: 6px;
+      margin-bottom: 6px;
+      flex-shrink: 0;
     }
 
-    .card-tag {
+    .rotulo-metade {
       font-size: 0.72rem;
       font-weight: 800;
+      letter-spacing: 0.4px;
       text-transform: uppercase;
-      letter-spacing: 0.5px;
       color: #86efac;
     }
 
-    .painel.kmplus-card .card-tag {
-      color: #38bdf8;
-    }
+    .metade.kmplus .rotulo-metade { color: #38bdf8; }
 
-    .card-btns {
+    .acoes-metade {
       display: flex;
       gap: 5px;
     }
 
-    .mini-btn {
+    .btn-mini {
       background: #0f172a;
       border: 1px solid #475569;
       color: #f8fafc;
-      border-radius: 7px;
+      border-radius: 8px;
       padding: 4px 8px;
       font-size: 0.7rem;
       font-weight: 700;
       cursor: pointer;
-      text-decoration: none;
+      touch-action: manipulation;
     }
-    .mini-btn:active { transform: scale(0.95); }
-
-    .rodovia-codigo {
-      font-size: 1.65rem;
-      font-weight: 800;
-      color: #38bdf8;
-      letter-spacing: 0.4px;
-      line-height: 1.15;
+    .btn-mini.expandir {
+      background: #0284c7;
+      border-color: #38bdf8;
+      color: #fff;
     }
+    .btn-mini:active { transform: scale(0.95); }
 
-    .rodovia-cidade {
-      font-size: 0.88rem;
-      font-weight: 600;
-      color: #cbd5e1;
-      min-height: 20px;
-    }
-
-    .km-box {
-      background: #0f172a;
-      border-radius: 12px;
-      padding: 14px 10px;
-      border: 1px solid #334155;
-    }
-
-    .km-valor {
-      font-size: 2.55rem;
-      font-weight: 900;
-      color: #22c55e;
-      line-height: 1.08;
-    }
-
-    .painel.kmplus-card .km-valor {
-      color: #38bdf8;
-    }
-
-    .metros-valor {
-      font-size: 1.35rem;
-      font-weight: 700;
-      color: #86efac;
-      margin-top: 4px;
-    }
-
-    .painel.kmplus-card .metros-valor {
-      color: #7dd3fc;
-    }
-
-    .sentido {
-      background: #334155;
-      padding: 10px 12px;
-      border-radius: 9px;
-      font-size: 0.9rem;
-      font-weight: 700;
-      color: #f1f5f9;
-    }
-
-    .status {
-      font-size: 0.74rem;
-      color: #94a3b8;
-      min-height: 16px;
-    }
-
-    /* VISOR EMBUTIDO DO KM PLUS DENTRO DO CARD */
-    .kmplus-visor-wrap {
-      width: 100%;
-      height: 220px;
-      border-radius: 12px;
-      overflow: hidden;
-      border: 1px solid #334155;
-      background: #141517;
-      position: relative;
-    }
-
-    .kmplus-visor-wrap iframe {
-      width: 100%;
-      height: 100%;
-      border: 0;
-      display: block;
-    }
-
-    /* MODAL TELA CHEIA PARA EXPANDIR QUALQUER UM DOS DOIS */
-    .full-modal {
-      position: fixed;
-      inset: 0;
-      background: #0f172a;
-      z-index: 999;
-      display: none;
-      flex-direction: column;
-      padding-top: env(safe-area-inset-top, 0px);
-      padding-bottom: env(safe-area-inset-bottom, 0px);
-    }
-
-    .full-modal.open {
-      display: flex;
-    }
-
-    .full-modal-bar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      padding: 10px 14px;
-      background: #1e293b;
-      border-bottom: 1px solid #334155;
-    }
-
-    .full-modal-title {
-      font-size: 0.92rem;
-      font-weight: 800;
-      color: #38bdf8;
-    }
-
-    .full-modal-body {
+    /* METADE 1: MALHA RODOVIÁRIA SP */
+    .corpo-malha {
       flex: 1;
       min-height: 0;
-      overflow: auto;
-      padding: 16px;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
+      text-align: center;
+      gap: 4px;
     }
 
-    .full-modal-body iframe {
+    .sp-rodovia {
+      font-size: clamp(1.15rem, 4.2vw, 1.55rem);
+      font-weight: 900;
+      color: #38bdf8;
+      line-height: 1.1;
+    }
+
+    .sp-cidade {
+      font-size: clamp(0.72rem, 2.5vw, 0.85rem);
+      color: #cbd5e1;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 100%;
+    }
+
+    .sp-km-card {
+      background: #0f172a;
+      border: 1px solid #334155;
+      border-radius: 12px;
+      padding: 6px 12px;
+      width: 100%;
+      max-width: 340px;
+    }
+
+    .sp-km {
+      font-size: clamp(1.45rem, 5.5vw, 2.05rem);
+      font-weight: 900;
+      color: #22c55e;
+      line-height: 1.05;
+    }
+
+    .sp-metros {
+      font-size: clamp(0.95rem, 3.5vw, 1.2rem);
+      font-weight: 800;
+      color: #86efac;
+    }
+
+    .sp-sentido {
+      background: #334155;
+      border-radius: 8px;
+      padding: 5px 10px;
+      font-size: clamp(0.74rem, 2.6vw, 0.86rem);
+      font-weight: 700;
+      color: #f8fafc;
+      width: 100%;
+      max-width: 340px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .sp-status {
+      font-size: 0.66rem;
+      color: #94a3b8;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 100%;
+    }
+
+    /* METADE 2: VISOR DO KM PLUS ENQUADRADO SEM CORTAR */
+    .corpo-kmplus {
+      flex: 1;
+      min-height: 0;
+      width: 100%;
+      background: #141517;
+      border-radius: 14px;
+      overflow: hidden;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .kmplus-stage {
+      position: relative;
+      width: 420px;
+      height: 420px;
+      transform-origin: center center;
+      flex-shrink: 0;
+    }
+
+    .kmplus-stage iframe {
       width: 100%;
       height: 100%;
       border: 0;
-      border-radius: 12px;
+      display: block;
+      background: #141517;
+      touch-action: manipulation;
+    }
+
+    /* TELA INTEIRA EXPANDIDA */
+    .modal-cheio {
+      position: fixed;
+      inset: 0;
+      z-index: 999;
+      background: #0f172a;
+      display: none;
+      flex-direction: column;
+      padding-top: env(safe-area-inset-top, 0px);
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+      touch-action: auto;
+    }
+
+    .modal-cheio.open { display: flex; }
+
+    .topo-cheio {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 10px 12px;
+      background: #1e293b;
+      border-bottom: 1px solid #334155;
+      flex-shrink: 0;
+    }
+
+    .titulo-cheio {
+      font-size: 0.9rem;
+      font-weight: 800;
+      color: #38bdf8;
+    }
+
+    .acoes-cheio { display: flex; gap: 6px; }
+
+    .btn-cheio {
+      background: #0284c7;
+      color: #fff;
+      border: 0;
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      cursor: pointer;
+      text-decoration: none;
+    }
+    .btn-cheio.fechar { background: #475569; }
+
+    .corpo-cheio {
+      flex: 1;
+      min-height: 0;
+      width: 100%;
+      overflow: auto;
+      -webkit-overflow-scrolling: touch;
+      touch-action: pan-y pinch-zoom;
+    }
+
+    .corpo-cheio iframe {
+      width: 100%;
+      height: 100%;
+      border: 0;
+      display: block;
       background: #141517;
     }
   </style>
 </head>
 <body>
 
-<div class="app-shell">
-  <div class="topo-app">
-    <div>
-      <div class="topo-titulo">🛣️ KM + Rodovias SP</div>
-      <div class="topo-sub">Rodovia, KM, Metros e Sentido • Malha SP + KM Plus</div>
-    </div>
-    <button class="btn-acao" type="button" onclick="atualizarTudo()">🔄 Atualizar</button>
-  </div>
-
-  <div class="quadrados-grid">
-    <!-- QUADRADO 1: MALHA RODOVIÁRIA SP (GEOJSON + GPS) -->
-    <div class="painel" id="cardMalhaSp">
-      <div class="card-header">
-        <span class="card-tag">📍 Local 1 • Malha SP</span>
-        <div class="card-btns">
-          <button class="mini-btn" type="button" onclick="recarregarGeojson()">↻ GeoJSON</button>
-          <button class="mini-btn" type="button" onclick="expandirLocal('malha')">⤢ Expandir</button>
+  <div class="tela-dividida">
+    <!-- METADE 1: RODOVIA, KM, METROS E SENTIDO (MALHA SP) -->
+    <section class="metade malha">
+      <div class="barra-metade">
+        <span class="rotulo-metade">📍 Rodovia • KM • Metros</span>
+        <div class="acoes-metade">
+          <button class="btn-mini" type="button" onclick="atualizarMalha()">↻</button>
+          <button class="btn-mini expandir" type="button" onclick="expandirTela('malha')">⤢ Expandir</button>
         </div>
       </div>
 
-      <div id="blocoMalhaConteudo">
-        <div class="rodovia-codigo" id="rodovia">Carregando...</div>
-        <div class="rodovia-cidade" id="cidade">Iniciando mapa e GPS</div>
-
-        <div class="km-box" style="margin: 12px 0;">
-          <div class="km-valor" id="km">KM ---</div>
-          <div class="metros-valor" id="metros">+ --- m</div>
+      <div class="corpo-malha" id="blocoMalha">
+        <div class="sp-rodovia" id="rodovia">Carregando...</div>
+        <div class="sp-cidade" id="cidade">Iniciando mapa e GPS</div>
+        <div class="sp-km-card">
+          <div class="sp-km" id="km">KM ---</div>
+          <div class="sp-metros" id="metros">+ --- m</div>
         </div>
-
-        <div class="sentido" id="sentido">Sentido: Aguardando GPS...</div>
+        <div class="sp-sentido" id="sentido">Sentido: Aguardando GPS...</div>
+        <div class="sp-status" id="status">Solicitando sinal...</div>
       </div>
+    </section>
 
-      <div class="status" id="status">Solicitando sinal...</div>
-    </div>
-
-    <!-- QUADRADO 2: KM PLUS WEB (RODOVIA / KM / METROS / SENTIDO) -->
-    <div class="painel kmplus-card" id="cardKmPlus">
-      <div class="card-header">
-        <span class="card-tag">🌐 Local 2 • KM Plus</span>
-        <div class="card-btns">
-          <button class="mini-btn" type="button" onclick="recarregarKmPlus()">↻</button>
-          <button class="mini-btn" type="button" onclick="expandirLocal('kmplus')">⤢ Expandir</button>
-          <a class="mini-btn" href="https://kmplus-a935c.web.app/app.html" target="_blank" rel="noopener noreferrer">↗ Aba</a>
+    <!-- METADE 2: KM PLUS (QUADRO ENQUADRADO SEM ROLAGEM) -->
+    <section class="metade kmplus">
+      <div class="barra-metade">
+        <span class="rotulo-metade">🌐 KM Plus</span>
+        <div class="acoes-metade">
+          <button class="btn-mini" type="button" onclick="atualizarKmPlus()">↻</button>
+          <button class="btn-mini expandir" type="button" onclick="expandirTela('kmplus')">⤢ Expandir</button>
         </div>
       </div>
 
-      <div class="rodovia-codigo" id="kmplusRodovia">KM Plus</div>
-      <div class="rodovia-cidade" id="kmplusResumo">Rodovia • KM • Metros • Sentido</div>
-
-      <div class="kmplus-visor-wrap" id="kmplusVisorWrap">
-        <iframe
-          id="kmPlusFrame"
-          src="https://kmplus-a935c.web.app/app.html"
-          allow="geolocation"
-          title="KM Plus Rodovia, KM, Metros e Sentido">
-        </iframe>
+      <div class="corpo-kmplus" id="corpoKmPlus">
+        <div class="kmplus-stage" id="kmplusStage">
+          <iframe
+            id="kmPlusFrame"
+            src="https://kmplus-a935c.web.app/app.html"
+            allow="geolocation"
+            scrolling="no"
+            title="KM Plus">
+          </iframe>
+        </div>
       </div>
+    </section>
+  </div>
 
-      <div class="sentido" id="kmplusSentidoInfo">Rodovia / KM / Metros / Sentido via KM Plus</div>
-      <div class="status" id="kmplusStatus">Painel KM Plus ativo</div>
+  <!-- TELA INTEIRA AO EXPANDIR -->
+  <div class="modal-cheio" id="modalCheio" aria-hidden="true">
+    <div class="topo-cheio">
+      <span class="titulo-cheio" id="tituloCheio">Tela Completa</span>
+      <div class="acoes-cheio">
+        <a class="btn-cheio" id="linkNovaAba" href="https://kmplus-a935c.web.app/app.html" target="_blank" rel="noopener noreferrer">↗ Aba</a>
+        <button class="btn-cheio fechar" type="button" onclick="fecharTelaCheia()">✕ Fechar</button>
+      </div>
     </div>
+    <div class="corpo-cheio" id="corpoCheio"></div>
   </div>
-</div>
 
-<!-- MODAL EXPANDIDO PARA VISUALIZAÇÃO EM TELA CHEIA -->
-<div class="full-modal" id="fullModal" aria-hidden="true">
-  <div class="full-modal-bar">
-    <span class="full-modal-title" id="fullModalTitle">Visualização Expandida</span>
-    <button class="btn-acao sec" type="button" onclick="fecharModalExpandido()">✕ Fechar</button>
-  </div>
-  <div class="full-modal-body" id="fullModalBody"></div>
-</div>
+  <script>
+    const KM_PLUS_URL = "https://kmplus-a935c.web.app/app.html";
+    const GEOJSON_URL = "./rodovias_sp.geojson";
 
-<script>
-  const KM_PLUS_URL = "https://kmplus-a935c.web.app/app.html";
-  const GEOJSON_URL = "./rodovias_sp.geojson";
+    let malha = [];
+    let kmAnterior = null;
+    let rodoviaAnterior = null;
+    let ultimaPosicao = null;
+    let watchId = null;
 
-  let malha = [];
-  let kmAnterior = null;
-  let rodoviaAnterior = null;
-  let ultimaPosicao = null;
-  let watchId = null;
+    // Bloqueia rolagem com dedo fora da tela expandida
+    document.addEventListener("touchmove", function(e) {
+      const modal = document.getElementById("modalCheio");
+      if (modal && modal.classList.contains("open")) return;
+      e.preventDefault();
+    }, { passive: false });
 
-  function distKm(lon1, lat1, lon2, lat2) {
-    const R = 6371.0088;
-    const dLat = (lat2 - lat1) * Math.PI / 180;
-    const dLon = (lon2 - lon1) * Math.PI / 180;
-    const a = Math.sin(dLat / 2) * Math.sin(dLat / 2) +
-              Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) *
-              Math.sin(dLon / 2) * Math.sin(dLon / 2);
-    return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
-  }
+    // Ajusta o palco do KM Plus para caber inteiro na metade disponível
+    function ajustarEscalaKmPlus() {
+      const container = document.getElementById("corpoKmPlus");
+      const stage = document.getElementById("kmplusStage");
+      if (!container || !stage) return;
 
-  function calcularRumoCardeal(lon1, lat1, lon2, lat2) {
-    const dLon = (lon2 - lon1) * Math.PI / 180;
-    const y = Math.sin(dLon) * Math.cos(lat2 * Math.PI / 180);
-    const x = Math.cos(lat1 * Math.PI / 180) * Math.sin(lat2 * Math.PI / 180) -
-              Math.sin(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) * Math.cos(dLon);
-    const brng = (Math.atan2(y, x) * 180 / Math.PI + 360) % 360;
+      const baseSize = 420;
+      const w = container.clientWidth;
+      const h = container.clientHeight;
+      if (!w || !h) return;
 
-    if (brng >= 315 || brng < 45) return "Norte";
-    if (brng >= 45 && brng < 135) return "Leste";
-    if (brng >= 135 && brng < 225) return "Sul";
-    return "Oeste";
-  }
-
-  function analisarLinha(lon, lat, coords) {
-    let menorDist = Infinity;
-    let distAcumulada = 0;
-    let distNoMelhorPonto = 0;
-    let melhorSeg = null;
-    const fatorCos = Math.cos(lat * Math.PI / 180);
-
-    for (let i = 0; i < coords.length - 1; i++) {
-      const [x1, y1] = coords[i];
-      const [x2, y2] = coords[i + 1];
-      const segLen = distKm(x1, y1, x2, y2);
-
-      const dx = (x2 - x1) * fatorCos;
-      const dy = y2 - y1;
-      const px = (lon - x1) * fatorCos;
-      const py = lat - y1;
-
-      const lenSq = dx * dx + dy * dy;
-      let t = lenSq > 0 ? (px * dx + py * dy) / lenSq : 0;
-      t = Math.max(0, Math.min(1, t));
-
-      const projX = x1 + t * (x2 - x1);
-      const projY = y1 + t * (y2 - y1);
-      const d = distKm(lon, lat, projX, projY);
-
-      if (d < menorDist) {
-        menorDist = d;
-        distNoMelhorPonto = distAcumulada + (t * segLen);
-        melhorSeg = [x1, y1, x2, y2];
-      }
-      distAcumulada += segLen;
+      const scale = Math.min(w / baseSize, h / baseSize);
+      stage.style.width = `${baseSize}px`;
+      stage.style.height = `${baseSize}px`;
+      stage.style.transform = `scale(${scale})`;
     }
 
-    return {
-      dist: menorDist,
-      proporcao: distAcumulada > 0 ? distNoMelhorPonto / distAcumulada : 0,
-      seg: melhorSeg
-    };
-  }
+    window.addEventListener("resize", ajustarEscalaKmPlus, { passive: true });
 
-  function carregarMalhaGeojson() {
-    document.getElementById("cidade").innerText = "Carregando malha rodoviária...";
-    fetch(GEOJSON_URL)
-      .then(r => {
-        if (!r.ok) throw new Error("HTTP " + r.status);
-        return r.json();
-      })
-      .then(data => {
-        const features = data.features || [];
-        malha = features.map(f => {
-          const p = f.properties || {};
-          const linhas = f.geometry.type === "MultiLineString" ? f.geometry.coordinates : [f.geometry.coordinates];
-          let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+    function distKm(lon1, lat1, lon2, lat2) {
+      const R = 6371.0088;
+      const dLat = (lat2 - lat1) * Math.PI / 180;
+      const dLon = (lon2 - lon1) * Math.PI / 180;
+      const a = Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+                Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) *
+                Math.sin(dLon / 2) * Math.sin(dLon / 2);
+      return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+    }
 
-          linhas.forEach(linha => {
-            linha.forEach(([x, y]) => {
-              if (x < minX) minX = x;
-              if (y < minY) minY = y;
-              if (x > maxX) maxX = x;
-              if (y > maxY) maxY = y;
+    function calcularRumoCardeal(lon1, lat1, lon2, lat2) {
+      const dLon = (lon2 - lon1) * Math.PI / 180;
+      const y = Math.sin(dLon) * Math.cos(lat2 * Math.PI / 180);
+      const x = Math.cos(lat1 * Math.PI / 180) * Math.sin(lat2 * Math.PI / 180) -
+                Math.sin(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) * Math.cos(dLon);
+      const brng = (Math.atan2(y, x) * 180 / Math.PI + 360) % 360;
+      if (brng >= 315 || brng < 45) return "Norte";
+      if (brng >= 45 && brng < 135) return "Leste";
+      if (brng >= 135 && brng < 225) return "Sul";
+      return "Oeste";
+    }
+
+    function analisarLinha(lon, lat, coords) {
+      let menorDist = Infinity;
+      let distAcumulada = 0;
+      let distNoMelhorPonto = 0;
+      let melhorSeg = null;
+      const fatorCos = Math.cos(lat * Math.PI / 180);
+
+      for (let i = 0; i < coords.length - 1; i++) {
+        const [x1, y1] = coords[i];
+        const [x2, y2] = coords[i + 1];
+        const segLen = distKm(x1, y1, x2, y2);
+        const dx = (x2 - x1) * fatorCos;
+        const dy = y2 - y1;
+        const px = (lon - x1) * fatorCos;
+        const py = lat - y1;
+        const lenSq = dx * dx + dy * dy;
+        let t = lenSq > 0 ? (px * dx + py * dy) / lenSq : 0;
+        t = Math.max(0, Math.min(1, t));
+        const projX = x1 + t * (x2 - x1);
+        const projY = y1 + t * (y2 - y1);
+        const d = distKm(lon, lat, projX, projY);
+        if (d < menorDist) {
+          menorDist = d;
+          distNoMelhorPonto = distAcumulada + (t * segLen);
+          melhorSeg = [x1, y1, x2, y2];
+        }
+        distAcumulada += segLen;
+      }
+
+      return {
+        dist: menorDist,
+        proporcao: distAcumulada > 0 ? distNoMelhorPonto / distAcumulada : 0,
+        seg: melhorSeg
+      };
+    }
+
+    function carregarMalhaGeojson() {
+      fetch(GEOJSON_URL)
+        .then(r => {
+          if (!r.ok) throw new Error("HTTP " + r.status);
+          return r.json();
+        })
+        .then(data => {
+          const features = data.features || [];
+          malha = features.map(f => {
+            const p = f.properties || {};
+            const linhas = f.geometry.type === "MultiLineString" ? f.geometry.coordinates : [f.geometry.coordinates];
+            let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+            linhas.forEach(linha => {
+              linha.forEach(([x, y]) => {
+                if (x < minX) minX = x;
+                if (y < minY) minY = y;
+                if (x > maxX) maxX = x;
+                if (y > maxY) maxY = y;
+              });
             });
+            return {
+              rodovia: p.Rodovia || "Rodovia SP",
+              cidade: p.Municipio || "",
+              ori: p.Orientacao || "",
+              kmIni: parseFloat(String(p.KmInicial || "0").replace(",", ".")) || 0,
+              kmFim: parseFloat(String(p.KmFinal || "0").replace(",", ".")) || 0,
+              linhas,
+              bbox: [minX, minY, maxX, maxY]
+            };
           });
-
-          return {
-            rodovia: p.Rodovia || "Rodovia SP",
-            cidade: p.Municipio || "",
-            ori: p.Orientacao || "",
-            kmIni: parseFloat(String(p.KmInicial || "0").replace(",", ".")) || 0,
-            kmFim: parseFloat(String(p.KmFinal || "0").replace(",", ".")) || 0,
-            linhas,
-            bbox: [minX, minY, maxX, maxY]
-          };
+          document.getElementById("cidade").innerText = "Mapa pronto";
+          if (ultimaPosicao) calcularPosicao(ultimaPosicao.lon, ultimaPosicao.lat, ultimaPosicao.acc);
+        })
+        .catch(err => {
+          document.getElementById("rodovia").innerText = "Erro no GeoJSON";
+          document.getElementById("cidade").innerText = err.message;
         });
+    }
 
-        document.getElementById("cidade").innerText = "Mapa pronto";
-        if (ultimaPosicao) calcularPosicao(ultimaPosicao.lon, ultimaPosicao.lat, ultimaPosicao.acc);
-      })
-      .catch(err => {
-        document.getElementById("rodovia").innerText = "Erro no arquivo";
-        document.getElementById("cidade").innerText = err.message;
-      });
-  }
+    function calcularPosicao(lon, lat, acc) {
+      ultimaPosicao = { lon, lat, acc };
+      if (malha.length === 0) return;
 
-  function calcularPosicao(lon, lat, acc) {
-    ultimaPosicao = { lon, lat, acc };
-    if (malha.length === 0) return;
+      let melhor = null;
+      let menorDist = Infinity;
+      let melhorProp = 0;
+      let melhorSeg = null;
+      const margem = 0.03;
 
-    let melhor = null;
-    let menorDist = Infinity;
-    let melhorProp = 0;
-    let melhorSeg = null;
-    const margem = 0.03;
-
-    for (let i = 0; i < malha.length; i++) {
-      const t = malha[i];
-      const [minX, minY, maxX, maxY] = t.bbox;
-      if (lon >= minX - margem && lon <= maxX + margem && lat >= minY - margem && lat <= maxY + margem) {
-        for (let j = 0; j < t.linhas.length; j++) {
-          const res = analisarLinha(lon, lat, t.linhas[j]);
-          if (res.dist < menorDist) {
-            menorDist = res.dist;
-            melhor = t;
-            melhorProp = res.proporcao;
-            melhorSeg = res.seg;
+      for (let i = 0; i < malha.length; i++) {
+        const t = malha[i];
+        const [minX, minY, maxX, maxY] = t.bbox;
+        if (lon >= minX - margem && lon <= maxX + margem && lat >= minY - margem && lat <= maxY + margem) {
+          for (let j = 0; j < t.linhas.length; j++) {
+            const res = analisarLinha(lon, lat, t.linhas[j]);
+            if (res.dist < menorDist) {
+              menorDist = res.dist;
+              melhor = t;
+              melhorProp = res.proporcao;
+              melhorSeg = res.seg;
+            }
           }
         }
       }
+
+      if (melhor && menorDist <= 0.25) {
+        const kmExato = melhor.kmIni + melhorProp * (melhor.kmFim - melhor.kmIni);
+        const kmInteiro = Math.floor(kmExato);
+        const metros = Math.round((kmExato - kmInteiro) * 1000);
+
+        document.getElementById("rodovia").innerText = melhor.rodovia;
+        document.getElementById("cidade").innerText = melhor.cidade || "Estado de São Paulo";
+        document.getElementById("km").innerText = `KM ${kmInteiro}`;
+        document.getElementById("metros").innerText = `+ ${metros.toString().padStart(3, "0")} m`;
+
+        if (rodoviaAnterior === melhor.rodovia && kmAnterior !== null) {
+          const diff = kmExato - kmAnterior;
+          if (Math.abs(diff) >= 0.008 && melhorSeg) {
+            const crescendo = diff > 0;
+            const cardeal = crescendo
+              ? calcularRumoCardeal(melhorSeg[0], melhorSeg[1], melhorSeg[2], melhorSeg[3])
+              : calcularRumoCardeal(melhorSeg[2], melhorSeg[3], melhorSeg[0], melhorSeg[1]);
+            const destino = melhor.ori === "Radial"
+              ? (crescendo ? "Interior" : "Capital")
+              : (crescendo ? "Crescente" : "Decrescente");
+            document.getElementById("sentido").innerText = `Sentido ${cardeal} (${destino})`;
+            kmAnterior = kmExato;
+          }
+        } else {
+          kmAnterior = kmExato;
+          rodoviaAnterior = melhor.rodovia;
+          document.getElementById("sentido").innerText = "Sentido: Calculando movimento...";
+        }
+        document.getElementById("status").innerText = `Pista: ${Math.round(menorDist * 1000)}m | GPS: ±${acc}m`;
+      } else {
+        document.getElementById("rodovia").innerText = "Fora de rodovia SP";
+        document.getElementById("cidade").innerText = menorDist < 999 ? `Pista a ${menorDist.toFixed(1)} km` : "Sem rodovia próxima";
+        document.getElementById("km").innerText = "KM ---";
+        document.getElementById("metros").innerText = "+ --- m";
+        document.getElementById("sentido").innerText = "Sentido: ---";
+        document.getElementById("status").innerText = `GPS: ±${acc}m`;
+        kmAnterior = null;
+      }
     }
 
-    if (melhor && menorDist <= 0.25) {
-      const kmExato = melhor.kmIni + melhorProp * (melhor.kmFim - melhor.kmIni);
-      const kmInteiro = Math.floor(kmExato);
-      const metros = Math.round((kmExato - kmInteiro) * 1000);
+    function iniciarGPS() {
+      if (!("geolocation" in navigator)) {
+        document.getElementById("status").innerText = "Sem suporte a GPS.";
+        return;
+      }
+      if (watchId !== null) navigator.geolocation.clearWatch(watchId);
+      watchId = navigator.geolocation.watchPosition(
+        pos => calcularPosicao(pos.coords.longitude, pos.coords.latitude, Math.round(pos.coords.accuracy)),
+        err => {
+          const msgs = { 1: "GPS bloqueado", 2: "GPS indisponível", 3: "Buscando GPS..." };
+          document.getElementById("status").innerText = msgs[err.code] || "Erro GPS";
+        },
+        { enableHighAccuracy: true, maximumAge: 1000, timeout: 15000 }
+      );
+    }
 
-      document.getElementById("rodovia").innerText = melhor.rodovia;
-      document.getElementById("cidade").innerText = melhor.cidade || "Estado de São Paulo";
-      document.getElementById("km").innerText = `KM ${kmInteiro}`;
-      document.getElementById("metros").innerText = `+ ${metros.toString().padStart(3, "0")} m`;
+    function atualizarMalha() {
+      carregarMalhaGeojson();
+      iniciarGPS();
+    }
 
-      if (rodoviaAnterior === melhor.rodovia && kmAnterior !== null) {
-        const diff = kmExato - kmAnterior;
-        if (Math.abs(diff) >= 0.008 && melhorSeg) {
-          const crescendo = diff > 0;
-          const cardeal = crescendo
-            ? calcularRumoCardeal(melhorSeg[0], melhorSeg[1], melhorSeg[2], melhorSeg[3])
-            : calcularRumoCardeal(melhorSeg[2], melhorSeg[3], melhorSeg[0], melhorSeg[1]);
+    function atualizarKmPlus() {
+      const frame = document.getElementById("kmPlusFrame");
+      if (frame) frame.src = KM_PLUS_URL;
+    }
 
-          const destino = melhor.ori === "Radial"
-            ? (crescendo ? "Interior" : "Capital")
-            : (crescendo ? "Crescente" : "Decrescente");
+    function expandirTela(tipo) {
+      const modal = document.getElementById("modalCheio");
+      const titulo = document.getElementById("tituloCheio");
+      const corpo = document.getElementById("corpoCheio");
+      const linkAba = document.getElementById("linkNovaAba");
+      if (!modal || !titulo || !corpo) return;
 
-          document.getElementById("sentido").innerText = `Sentido ${cardeal} (${destino})`;
-          kmAnterior = kmExato;
+      if (tipo === "kmplus") {
+        titulo.innerText = "🌐 KM Plus • Tela Inteira";
+        if (linkAba) {
+          linkAba.style.display = "inline-block";
+          linkAba.href = KM_PLUS_URL;
         }
+        corpo.innerHTML = `<iframe src="${KM_PLUS_URL}" allow="geolocation" title="KM Plus Tela Inteira"></iframe>`;
       } else {
-        kmAnterior = kmExato;
-        rodoviaAnterior = melhor.rodovia;
-        document.getElementById("sentido").innerText = "Sentido: Calculando movimento...";
+        titulo.innerText = "📍 Rodovia • KM • Metros • Sentido";
+        if (linkAba) linkAba.style.display = "none";
+        const bloco = document.getElementById("blocoMalha");
+        corpo.style.display = "flex";
+        corpo.style.alignItems = "center";
+        corpo.style.justifyContent = "center";
+        corpo.style.padding = "16px";
+        corpo.innerHTML = "";
+        const card = document.createElement("div");
+        card.className = "metade malha";
+        card.style.width = "100%";
+        card.style.maxWidth = "440px";
+        card.style.height = "auto";
+        card.style.padding = "20px";
+        card.appendChild(bloco.cloneNode(true));
+        corpo.appendChild(card);
       }
 
-      document.getElementById("status").innerText = `Distância da pista: ${Math.round(menorDist * 1000)}m | GPS: ±${acc}m`;
-    } else {
-      document.getElementById("rodovia").innerText = "Fora de rodovia SP";
-      document.getElementById("cidade").innerText = menorDist < 999 ? `Pista mais próxima a ${menorDist.toFixed(1)} km` : "Nenhuma rodovia estadual próxima";
-      document.getElementById("km").innerText = "KM ---";
-      document.getElementById("metros").innerText = "+ --- m";
-      document.getElementById("sentido").innerText = "Sentido: ---";
-      document.getElementById("status").innerText = `GPS ativo (±${acc}m)`;
-      kmAnterior = null;
-    }
-  }
-
-  function iniciarGPS() {
-    if (!("geolocation" in navigator)) {
-      document.getElementById("status").innerText = "Navegador sem suporte a GPS.";
-      return;
+      modal.classList.add("open");
+      modal.setAttribute("aria-hidden", "false");
     }
 
-    if (watchId !== null) {
-      navigator.geolocation.clearWatch(watchId);
+    function fecharTelaCheia() {
+      const modal = document.getElementById("modalCheio");
+      const corpo = document.getElementById("corpoCheio");
+      if (!modal) return;
+      modal.classList.remove("open");
+      modal.setAttribute("aria-hidden", "true");
+      if (corpo) {
+        corpo.style.display = "";
+        corpo.style.alignItems = "";
+        corpo.style.justifyContent = "";
+        corpo.style.padding = "";
+        corpo.innerHTML = "";
+      }
+      ajustarEscalaKmPlus();
     }
 
-    navigator.geolocation.getCurrentPosition(
-      pos => calcularPosicao(pos.coords.longitude, pos.coords.latitude, Math.round(pos.coords.accuracy)),
-      () => {},
-      { enableHighAccuracy: false, maximumAge: 30000, timeout: 5000 }
-    );
-
-    watchId = navigator.geolocation.watchPosition(
-      pos => calcularPosicao(pos.coords.longitude, pos.coords.latitude, Math.round(pos.coords.accuracy)),
-      err => {
-        const msgs = {
-          1: "Permissão de localização bloqueada no navegador.",
-          2: "Sinal de GPS indisponível.",
-          3: "Buscando satélites GPS..."
-        };
-        document.getElementById("status").innerText = msgs[err.code] || "Erro ao ler GPS.";
-      },
-      { enableHighAccuracy: true, maximumAge: 1000, timeout: 15000 }
-    );
-  }
-
-  function recarregarGeojson() {
-    carregarMalhaGeojson();
+    ajustarEscalaKmPlus();
     iniciarGPS();
-  }
-
-  function recarregarKmPlus() {
-    const frame = document.getElementById("kmPlusFrame");
-    if (frame) {
-      frame.src = KM_PLUS_URL;
-      document.getElementById("kmplusStatus").innerText = "Atualizando KM Plus...";
-      setTimeout(() => {
-        document.getElementById("kmplusStatus").innerText = "Painel KM Plus ativo";
-      }, 1200);
-    }
-  }
-
-  function atualizarTudo() {
-    recarregarGeojson();
-    recarregarKmPlus();
-  }
-
-  function expandirLocal(tipo) {
-    const modal = document.getElementById("fullModal");
-    const title = document.getElementById("fullModalTitle");
-    const body = document.getElementById("fullModalBody");
-    if (!modal || !title || !body) return;
-
-    if (tipo === "malha") {
-      title.innerText = "📍 Local 1 • Malha Rodoviária SP";
-      const bloco = document.getElementById("blocoMalhaConteudo");
-      body.innerHTML = "";
-      const wrapper = document.createElement("div");
-      wrapper.className = "painel";
-      wrapper.style.maxWidth = "420px";
-      wrapper.style.width = "100%";
-      wrapper.appendChild(bloco.cloneNode(true));
-      body.appendChild(wrapper);
-    } else {
-      title.innerText = "🌐 Local 2 • KM Plus (Rodovia • KM • Metros • Sentido)";
-      body.innerHTML = `<iframe src="${KM_PLUS_URL}" allow="geolocation" title="KM Plus Expandido"></iframe>`;
-    }
-
-    modal.classList.add("open");
-    modal.setAttribute("aria-hidden", "false");
-  }
-
-  function fecharModalExpandido() {
-    const modal = document.getElementById("fullModal");
-    const body = document.getElementById("fullModalBody");
-    if (!modal) return;
-    modal.classList.remove("open");
-    modal.setAttribute("aria-hidden", "true");
-    if (body) body.innerHTML = "";
-  }
-
-  iniciarGPS();
-  carregarMalhaGeojson();
-</script>
+    carregarMalhaGeojson();
+  </script>
 </body>
 </html>
