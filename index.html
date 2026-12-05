@@ -43,8 +43,7 @@
     --titleWordSpacing:0px;
     --titleTransform:uppercase;
     --stackWidth:clamp(112px, 31vw, 146px);
-    --stackBottomSpace:245px;
-    --kmWidgetHeight:176px;
+    --stackBottomSpace:195px;
 }
 *{
     box-sizing:border-box;
@@ -175,147 +174,6 @@ body{
     font-weight:500;
 }
 
-/* TELINHA INFERIOR KM PLUS (RODOVIA / KM / METROS) */
-.km-bottom-widget{
-    position:fixed;
-    left:8px;
-    right:calc(var(--stackWidth) + 14px);
-    bottom:max(8px, env(safe-area-inset-bottom, 8px));
-    z-index:940;
-    background:#141517;
-    border:1px solid rgba(56,189,248,.42);
-    border-radius:12px;
-    box-shadow:0 6px 18px rgba(0,0,0,.48);
-    overflow:hidden;
-    transition:height .2s ease;
-}
-.km-widget-bar{
-    display:flex;
-    align-items:center;
-    justify-content:space-between;
-    gap:4px;
-    padding:4px 7px;
-    background:rgba(15,23,42,.98);
-    border-bottom:1px solid rgba(255,255,255,.12);
-}
-.km-widget-title{
-    font-size:clamp(0.56rem, 2vw, 0.67rem);
-    font-weight:700;
-    letter-spacing:0.35px;
-    text-transform:uppercase;
-    color:var(--accent);
-    white-space:nowrap;
-    overflow:hidden;
-    text-overflow:ellipsis;
-}
-.km-widget-actions{
-    display:flex;
-    align-items:center;
-    gap:3px;
-    flex-shrink:0;
-}
-.km-mini-btn{
-    background:rgba(255,255,255,.09);
-    border:1px solid rgba(255,255,255,.18);
-    color:#f8fafc;
-    border-radius:6px;
-    padding:2px 6px;
-    font-size:0.65rem;
-    font-weight:700;
-    cursor:pointer;
-    line-height:1.15;
-}
-.km-mini-btn:active{transform:scale(.94)}
-.km-viewport{
-    position:relative;
-    width:100%;
-    height:var(--kmWidgetHeight);
-    overflow:hidden;
-    background:#17181a;
-}
-.km-scale-box{
-    position:relative;
-    width:380px;
-    height:380px;
-    transform-origin:top left;
-    transform:scale(1);
-}
-.km-scale-box iframe{
-    width:380px;
-    height:380px;
-    border:0;
-    display:block;
-    background:#17181a;
-}
-.km-bottom-widget.minimized .km-viewport{
-    display:none;
-}
-
-/* MODAL PÁGINA INTEIRA DO KM PLUS */
-.km-fullpage-overlay{
-    position:fixed;
-    inset:0;
-    z-index:1200;
-    background:#0f172a;
-    display:none;
-    flex-direction:column;
-    padding-top:env(safe-area-inset-top, 0px);
-    padding-bottom:env(safe-area-inset-bottom, 0px);
-}
-.km-fullpage-overlay.open{
-    display:flex;
-}
-.km-fullpage-header{
-    display:flex;
-    align-items:center;
-    justify-content:space-between;
-    gap:8px;
-    padding:10px 12px;
-    background:#1e293b;
-    border-bottom:1px solid var(--border);
-    flex-shrink:0;
-}
-.km-fullpage-title{
-    font-size:0.9rem;
-    font-weight:700;
-    color:var(--accent);
-    white-space:nowrap;
-    overflow:hidden;
-    text-overflow:ellipsis;
-}
-.km-fullpage-actions{
-    display:flex;
-    align-items:center;
-    gap:6px;
-    flex-shrink:0;
-}
-.km-fullpage-btn{
-    background:var(--primary);
-    color:#fff;
-    border:0;
-    border-radius:8px;
-    padding:6px 10px;
-    font-size:0.76rem;
-    font-weight:700;
-    cursor:pointer;
-    text-decoration:none;
-}
-.km-fullpage-btn.close{
-    background:#475569;
-}
-.km-fullpage-frame-wrap{
-    flex:1;
-    min-height:0;
-    width:100%;
-    background:#141517;
-}
-.km-fullpage-frame-wrap iframe{
-    width:100%;
-    height:100%;
-    border:0;
-    display:block;
-}
-
 /* PILHA INFERIOR DIREITA UNIFORMIZADA */
 .bottom-right-stack{
     position:fixed;
@@ -407,7 +265,7 @@ body{
 @media(max-width: 390px) {
     :root{
         --stackWidth:114px;
-        --stackBottomSpace:235px;
+        --stackBottomSpace:185px;
     }
     body{
         padding:max(6px, env(safe-area-inset-top, 6px)) 6px max(6px, env(safe-area-inset-bottom, 6px));
@@ -415,11 +273,6 @@ body{
     .header{
         padding:4px 4px 8px;
         min-height:40px;
-    }
-    .km-bottom-widget{
-        left:6px;
-        right:calc(var(--stackWidth) + 12px);
-        bottom:max(6px, env(safe-area-inset-bottom, 6px));
     }
     .bottom-right-stack{
         right:6px;
@@ -552,12 +405,6 @@ hr.sep{border:0;border-top:1px solid var(--border);margin:12px 0}
         font-size:26px;
     }
     .app-name{font-size:0.78rem}
-    .km-bottom-widget{
-        left:18px;
-        right:auto;
-        width:280px;
-        bottom:18px;
-    }
     .bottom-right-stack{right:18px;bottom:18px;gap:7px}
     .stack-btn{font-size:0.84rem;padding:8px 12px}
     #coordLivePanel{font-size:0.76rem}
@@ -576,47 +423,6 @@ hr.sep{border:0;border-top:1px solid var(--border);margin:12px 0}
 
     <div class="grid-apps" id="appGrid">
         <div class="loading-text">Carregando aplicativos...</div>
-    </div>
-</div>
-
-<!-- TELINHA INFERIOR COM RODOVIA, KM E METROS (KM PLUS) -->
-<div class="km-bottom-widget" id="kmPlusBottomWidget">
-    <div class="km-widget-bar">
-        <span class="km-widget-title">🛣️ Rodovia • KM • Metros</span>
-        <div class="km-widget-actions">
-            <button class="km-mini-btn" type="button" id="kmExpandBtn" onclick="abrirPaginaInteiraKm()" title="Abrir página inteira">⤢</button>
-            <button class="km-mini-btn" type="button" id="kmToggleBtn" onclick="alternarMinimizarKmWidget()" title="Minimizar/Mostrar visor">—</button>
-        </div>
-    </div>
-    <div class="km-viewport" id="kmViewport">
-        <div class="km-scale-box" id="kmScaleBox">
-            <iframe
-                id="kmPlusIframe"
-                src="https://kmplus-a935c.web.app/app.html"
-                allow="geolocation"
-                scrolling="no"
-                title="Rodovia, KM e Metros">
-            </iframe>
-        </div>
-    </div>
-</div>
-
-<!-- PÁGINA INTEIRA DO KM PLUS -->
-<div class="km-fullpage-overlay" id="kmFullpageModal" aria-hidden="true">
-    <div class="km-fullpage-header">
-        <span class="km-fullpage-title">🛣️ Rodovia • KM • Metros</span>
-        <div class="km-fullpage-actions">
-            <a class="km-fullpage-btn" href="https://kmplus-a935c.web.app/app.html" target="_blank" rel="noopener noreferrer">↗ Aba</a>
-            <button class="km-fullpage-btn close" type="button" onclick="fecharPaginaInteiraKm()">✕ Fechar</button>
-        </div>
-    </div>
-    <div class="km-fullpage-frame-wrap">
-        <iframe
-            id="kmFullpageIframe"
-            src="about:blank"
-            allow="geolocation"
-            title="Página completa Rodovia, KM e Metros">
-        </iframe>
     </div>
 </div>
 
@@ -1032,7 +838,6 @@ const firebaseConfig = {
 };
 
 const GAS_UPLOAD_URL = "https://script.google.com/macros/s/AKfycbxarSL_3MOZvZVCLQAn9TfVmy1MspNG4AhE4HHIF1tMVUzNmDrZWpv4mtUR7cQwd10m/exec";
-const KM_PLUS_URL = "https://kmplus-a935c.web.app/app.html";
 
 const ADMIN_PASS_DEFAULT = "1337";
 
@@ -1098,78 +903,16 @@ let manifestBlobUrl = "";
 const $ = id => document.getElementById(id);
 
 /* =========================================================
-   CONTROLE DA TELINHA KM PLUS (QUADRADO COMPLETO + PÁGINA INTEIRA)
-   ========================================================= */
-const KM_BASE_WIDTH = 380;
-const KM_BASE_HEIGHT = 380;
-
-function ajustarEscalaKmWidget() {
-    const widget = $("kmPlusBottomWidget");
-    const viewport = $("kmViewport");
-    const scaleBox = $("kmScaleBox");
-    if (!widget || !viewport || !scaleBox || widget.classList.contains("minimized")) return;
-
-    const availW = Math.max(150, viewport.clientWidth);
-    const scale = Math.min(1, availW / KM_BASE_WIDTH);
-    const scaledH = Math.round(KM_BASE_HEIGHT * scale);
-
-    scaleBox.style.width = `${KM_BASE_WIDTH}px`;
-    scaleBox.style.height = `${KM_BASE_HEIGHT}px`;
-    scaleBox.style.transform = `scale(${scale})`;
-    document.documentElement.style.setProperty("--kmWidgetHeight", `${scaledH}px`);
-}
-
-window.alternarMinimizarKmWidget = function() {
-    const widget = $("kmPlusBottomWidget");
-    const btn = $("kmToggleBtn");
-    if (!widget || !btn) return;
-    const isMin = widget.classList.toggle("minimized");
-    btn.textContent = isMin ? "+" : "—";
-    if (!isMin) {
-        requestAnimationFrame(() => {
-            ajustarEscalaKmWidget();
-            sincronizarEspacoPilhaInferior();
-        });
-    } else {
-        sincronizarEspacoPilhaInferior();
-    }
-};
-
-window.abrirPaginaInteiraKm = function() {
-    const modal = $("kmFullpageModal");
-    const frame = $("kmFullpageIframe");
-    if (!modal || !frame) return;
-    if (frame.getAttribute("src") !== KM_PLUS_URL) {
-        frame.src = KM_PLUS_URL;
-    }
-    modal.classList.add("open");
-    modal.setAttribute("aria-hidden", "false");
-};
-
-window.fecharPaginaInteiraKm = function() {
-    const modal = $("kmFullpageModal");
-    if (!modal) return;
-    modal.classList.remove("open");
-    modal.setAttribute("aria-hidden", "true");
-};
-
-/* =========================================================
-   AJUSTE DE ESPAÇO INFERIOR PARA A PILHA FIXA E TELINHA KM
+   AJUSTE DE ESPAÇO INFERIOR PARA A PILHA FIXA
    ========================================================= */
 function sincronizarEspacoPilhaInferior() {
-    ajustarEscalaKmWidget();
     const stack = $("bottomRightStack");
-    const widget = $("kmPlusBottomWidget");
     if (!stack || window.innerWidth >= 768) {
         document.documentElement.style.removeProperty("--stackBottomSpace");
         return;
     }
     const stackRect = stack.getBoundingClientRect();
-    const widgetRect = widget ? widget.getBoundingClientRect() : null;
-    const maiorAltura = widgetRect
-        ? Math.max(stackRect.height, widgetRect.height)
-        : stackRect.height;
-    const alturaSegura = Math.max(140, Math.ceil(maiorAltura + 22));
+    const alturaSegura = Math.max(120, Math.ceil(stackRect.height + 18));
     document.documentElement.style.setProperty("--stackBottomSpace", `${alturaSegura}px`);
 }
 
