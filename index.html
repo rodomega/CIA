@@ -25,7 +25,6 @@
     --text:#f8fafc;
     --muted:#94a3b8;
     --appName:#f1f5f9;
-    --iconBg:rgba(255,255,255,.08);
     --card:#1e293b;
     --input:#0f172a;
     --border:#334155;
@@ -42,8 +41,8 @@
     --titleTracking:1.2px;
     --titleWordSpacing:0px;
     --titleTransform:uppercase;
-    --stackWidth:clamp(112px, 31vw, 146px);
-    --stackBottomSpace:195px;
+    --stackWidth:clamp(116px, 31vw, 152px);
+    --stackBottomSpace:64px;
 }
 *{
     box-sizing:border-box;
@@ -145,20 +144,21 @@ body{
     max-width:var(--iconSize);
     max-height:var(--iconSize);
     border-radius:var(--iconRadius);
-    background:var(--iconBg);
+    background:transparent;
     display:flex;
     align-items:center;
     justify-content:center;
-    box-shadow:0 3px 8px rgba(0,0,0,.28);
+    box-shadow:none;
     overflow:hidden;
-    border:1px solid rgba(255,255,255,.16);
-    font-size:clamp(18px, 5.6vw, 28px);
+    border:none;
+    font-size:clamp(22px, 6.4vw, 32px);
 }
 .app-icon img{
     width:100%;
     height:100%;
     object-fit:cover;
     display:block;
+    border-radius:var(--iconRadius);
 }
 .app-name{
     margin-top:3px;
@@ -174,7 +174,7 @@ body{
     font-weight:500;
 }
 
-/* PILHA INFERIOR DIREITA UNIFORMIZADA */
+/* PILHA E GAVETA INFERIOR DIREITA */
 .bottom-right-stack{
     position:fixed;
     right:8px;
@@ -185,6 +185,51 @@ body{
     align-items:stretch;
     width:var(--stackWidth);
     gap:4px;
+}
+
+.drawer-top-row{
+    display:flex;
+    align-items:stretch;
+    gap:4px;
+    width:100%;
+}
+
+.drawer-toggle-btn{
+    width:28px;
+    flex-shrink:0;
+    background:rgba(15,23,42,.92);
+    border:1px solid rgba(255,255,255,.22);
+    border-radius:9px;
+    color:var(--accent);
+    font-size:0.78rem;
+    font-weight:800;
+    cursor:pointer;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    box-shadow:0 4px 12px rgba(0,0,0,.38);
+    backdrop-filter:blur(6px);
+    -webkit-backdrop-filter:blur(6px);
+    transition:transform .12s ease, border-color .15s ease, background .15s ease;
+}
+.drawer-toggle-btn:active{transform:scale(.95)}
+
+.drawer-items{
+    display:none;
+    flex-direction:column;
+    align-items:stretch;
+    gap:4px;
+    width:100%;
+    background:rgba(15,23,42,.78);
+    border:1px solid rgba(56,189,248,.28);
+    border-radius:11px;
+    padding:5px;
+    box-shadow:0 8px 20px rgba(0,0,0,.48);
+    backdrop-filter:blur(8px);
+    -webkit-backdrop-filter:blur(8px);
+}
+.bottom-right-stack.open .drawer-items{
+    display:flex;
 }
 
 .stack-btn{
@@ -210,6 +255,10 @@ body{
     white-space:nowrap;
     overflow:hidden;
     text-overflow:ellipsis;
+}
+.drawer-top-row .stack-btn{
+    flex:1;
+    min-width:0;
 }
 .stack-btn:active{transform:scale(.96)}
 .stack-btn:hover{border-color:rgba(255,255,255,.35);color:#fff}
@@ -264,8 +313,8 @@ body{
 /* Telas pequenas / compactas (ex.: 360px - 390px ou altura reduzida) */
 @media(max-width: 390px) {
     :root{
-        --stackWidth:114px;
-        --stackBottomSpace:185px;
+        --stackWidth:118px;
+        --stackBottomSpace:58px;
     }
     body{
         padding:max(6px, env(safe-area-inset-top, 6px)) 6px max(6px, env(safe-area-inset-bottom, 6px));
@@ -382,7 +431,7 @@ hr.sep{border:0;border-top:1px solid var(--border);margin:12px 0}
 /* Tablets / Desktop */
 @media(min-width: 768px) {
     :root{
-        --stackWidth:168px;
+        --stackWidth:176px;
         --stackBottomSpace:36px;
         --iconSize:62px;
         --iconRadius:16px;
@@ -402,7 +451,7 @@ hr.sep{border:0;border-top:1px solid var(--border);margin:12px 0}
     .app-icon{
         width:var(--iconSize);
         height:var(--iconSize);
-        font-size:26px;
+        font-size:30px;
     }
     .app-name{font-size:0.78rem}
     .bottom-right-stack{right:18px;bottom:18px;gap:7px}
@@ -427,18 +476,23 @@ hr.sep{border:0;border-top:1px solid var(--border);margin:12px 0}
 </div>
 
 <div class="bottom-right-stack" id="bottomRightStack">
-    <button id="editPageBtn" class="stack-btn" type="button" onclick="abrirAcessoEdicaoPagina()">Editar página</button>
+    <div class="drawer-items" id="drawerItems">
+        <button id="geoCepBtn" class="stack-btn" type="button" title="Toque para buscar e copiar o CEP atual">📮 GeoCEP</button>
 
-    <button id="geoCepBtn" class="stack-btn" type="button" title="Toque para buscar e copiar o CEP atual">Copiar CEP</button>
+        <div id="coordLivePanel" class="stack-btn" title="Toque para copiar coordenadas">
+            <div class="coord-line"><span class="coord-label">LAT</span><span id="liveLat">--</span></div>
+            <div class="coord-line"><span class="coord-label">LNG</span><span id="liveLng">--</span><span class="coord-acc" id="liveAcc">GPS...</span></div>
+        </div>
 
-    <div id="coordLivePanel" class="stack-btn" title="Toque para copiar coordenadas">
-        <div class="coord-line"><span class="coord-label">LAT</span><span id="liveLat">--</span></div>
-        <div class="coord-line"><span class="coord-label">LNG</span><span id="liveLng">--</span><span class="coord-acc" id="liveAcc">GPS...</span></div>
+        <a class="stack-btn" href="mailto:marcos.munhoz07@gmail.com?subject=Sugest%C3%A3o%20para%20o%20Painel%20Operacional">✉️ Sugestões</a>
+
+        <button id="installAppBtn" class="stack-btn" type="button" onclick="instalarAplicativo()">📲 Instalador</button>
     </div>
 
-    <a class="stack-btn" href="mailto:marcos.munhoz07@gmail.com?subject=Sugest%C3%A3o%20para%20o%20Painel%20Operacional">✉️ Sugestões</a>
-
-    <button id="installAppBtn" class="stack-btn" type="button" onclick="instalarAplicativo()">📲 Instalador</button>
+    <div class="drawer-top-row">
+        <button id="editPageBtn" class="stack-btn" type="button" onclick="abrirAcessoEdicaoPagina()">Editar página</button>
+        <button id="drawerToggleBtn" class="drawer-toggle-btn" type="button" aria-expanded="false" aria-label="Abrir gaveta" onclick="alternarGaveta()">▲</button>
+    </div>
 </div>
 
 <!-- DICAS ÚTEIS MODAL -->
@@ -539,7 +593,7 @@ hr.sep{border:0;border-top:1px solid var(--border);margin:12px 0}
         <select id="iconTypeSelect" onchange="alternarTipoIcone()">
             <option value="file">Selecionar da Galeria / Arquivos</option>
             <option value="url">Link da Web (URL)</option>
-            <option value="color">Cor + Emoji / Letra</option>
+            <option value="color">Emoji / Letra</option>
         </select>
 
         <div id="iconTypeFile">
@@ -553,16 +607,8 @@ hr.sep{border:0;border-top:1px solid var(--border);margin:12px 0}
         </div>
 
         <div id="iconTypeColor" style="display:none">
-            <div style="display:flex;gap:8px">
-                <div style="flex:1">
-                    <label>Cor de Fundo:</label>
-                    <input type="color" id="newAppBgColor" value="#0284c7">
-                </div>
-                <div style="flex:1">
-                    <label>Emoji/Letra:</label>
-                    <input type="text" id="newAppSymbol" placeholder="📋" maxlength="3">
-                </div>
-            </div>
+            <label>Emoji/Letra:</label>
+            <input type="text" id="newAppSymbol" placeholder="📋" maxlength="3">
         </div>
 
         <div class="modal-buttons" style="margin-bottom:15px">
@@ -753,8 +799,7 @@ hr.sep{border:0;border-top:1px solid var(--border);margin:12px 0}
             <div class="color-box"><label>Destaque</label><input type="color" id="cAccent"></div>
             <div class="color-box"><label>Texto</label><input type="color" id="cText"></div>
             <div class="color-box"><label>Texto secundário</label><input type="color" id="cMuted"></div>
-            <div class="color-box"><label>Nome dos apps</label><input type="color" id="cAppName"></div>
-            <div class="color-box"><label>Fundo dos ícones</label><input type="color" id="cIconBg"></div>
+            <div class="color-box" style="grid-column:span 2"><label>Nome dos apps</label><input type="color" id="cAppName"></div>
         </div>
 
         <hr class="sep">
@@ -877,7 +922,6 @@ const DEFAULT_THEME = {
     text: "#f8fafc",
     muted: "#94a3b8",
     appName: "#f1f5f9",
-    iconBg: "rgba(255,255,255,0.08)",
     iconSize: 62,
     radius: 16,
     gap: 16,
@@ -903,8 +947,23 @@ let manifestBlobUrl = "";
 const $ = id => document.getElementById(id);
 
 /* =========================================================
-   AJUSTE DE ESPAÇO INFERIOR PARA A PILHA FIXA
+   GAVETA INFERIOR DIREITA E AJUSTE DE ESPAÇO
    ========================================================= */
+window.alternarGaveta = function(forcarEstado) {
+    const stack = $("bottomRightStack");
+    const toggleBtn = $("drawerToggleBtn");
+    if (!stack || !toggleBtn) return;
+
+    const deveAbrir = typeof forcarEstado === "boolean"
+        ? forcarEstado
+        : !stack.classList.contains("open");
+
+    stack.classList.toggle("open", deveAbrir);
+    toggleBtn.setAttribute("aria-expanded", deveAbrir ? "true" : "false");
+    toggleBtn.textContent = deveAbrir ? "▼" : "▲";
+    sincronizarEspacoPilhaInferior();
+};
+
 function sincronizarEspacoPilhaInferior() {
     const stack = $("bottomRightStack");
     if (!stack || window.innerWidth >= 768) {
@@ -912,7 +971,7 @@ function sincronizarEspacoPilhaInferior() {
         return;
     }
     const stackRect = stack.getBoundingClientRect();
-    const alturaSegura = Math.max(120, Math.ceil(stackRect.height + 18));
+    const alturaSegura = Math.max(56, Math.ceil(stackRect.height + 14));
     document.documentElement.style.setProperty("--stackBottomSpace", `${alturaSegura}px`);
 }
 
@@ -1251,7 +1310,6 @@ function aplicarTema(theme, salvarCache = true) {
     r.style.setProperty("--text", currentTheme.text);
     r.style.setProperty("--muted", currentTheme.muted);
     r.style.setProperty("--appName", currentTheme.appName);
-    r.style.setProperty("--iconBg", currentTheme.iconBg);
     r.style.setProperty("--iconSize", isCompact ? `clamp(44px, 14vw, ${baseIcon}px)` : `${baseIcon}px`);
     r.style.setProperty("--iconRadius", isCompact ? `clamp(11px, 3.5vw, ${baseRadius}px)` : `${baseRadius}px`);
     r.style.setProperty("--appGap", isCompact ? `clamp(9px, 3vw, ${baseGap}px)` : `${baseGap}px`);
@@ -1289,7 +1347,6 @@ function preencherCamposTema() {
     $("cText").value = normalizarHex(currentTheme.text, DEFAULT_THEME.text);
     $("cMuted").value = normalizarHex(currentTheme.muted, DEFAULT_THEME.muted);
     $("cAppName").value = normalizarHex(currentTheme.appName, DEFAULT_THEME.appName);
-    $("cIconBg").value = normalizarHex(currentTheme.iconBg, "#ffffff");
     $("rIconSize").value = Number(currentTheme.iconSize) || 62;
     $("rRadius").value = Number(currentTheme.radius) || 16;
     $("rGap").value = Number(currentTheme.gap) || 16;
@@ -1321,7 +1378,6 @@ function lerCamposTema() {
         text: $("cText").value,
         muted: $("cMuted").value,
         appName: $("cAppName").value,
-        iconBg: $("cIconBg").value,
         iconSize: Number($("rIconSize").value),
         radius: Number($("rRadius").value),
         gap: Number($("rGap").value)
@@ -1330,11 +1386,11 @@ function lerCamposTema() {
 
 window.aplicarPresetVisual = function(preset) {
     const presets = {
-        pm: {bg1:"#0f172a",bg2:"#1e293b",primary:"#0284c7",accent:"#38bdf8",text:"#f8fafc",muted:"#94a3b8",appName:"#f1f5f9",iconBg:"#1e3a5f"},
-        dark: {bg1:"#111827",bg2:"#1f2937",primary:"#374151",accent:"#9ca3af",text:"#f9fafb",muted:"#9ca3af",appName:"#f3f4f6",iconBg:"#1f2937"},
-        black: {bg1:"#000000",bg2:"#111111",primary:"#222222",accent:"#ffffff",text:"#ffffff",muted:"#a3a3a3",appName:"#ffffff",iconBg:"#171717"},
-        green: {bg1:"#052e16",bg2:"#14532d",primary:"#15803d",accent:"#4ade80",text:"#f0fdf4",muted:"#86efac",appName:"#dcfce7",iconBg:"#14532d"},
-        light: {bg1:"#e2e8f0",bg2:"#f8fafc",primary:"#2563eb",accent:"#1d4ed8",text:"#0f172a",muted:"#475569",appName:"#0f172a",iconBg:"#ffffff"}
+        pm: {bg1:"#0f172a",bg2:"#1e293b",primary:"#0284c7",accent:"#38bdf8",text:"#f8fafc",muted:"#94a3b8",appName:"#f1f5f9"},
+        dark: {bg1:"#111827",bg2:"#1f2937",primary:"#374151",accent:"#9ca3af",text:"#f9fafb",muted:"#9ca3af",appName:"#f3f4f6"},
+        black: {bg1:"#000000",bg2:"#111111",primary:"#222222",accent:"#ffffff",text:"#ffffff",muted:"#a3a3a3",appName:"#ffffff"},
+        green: {bg1:"#052e16",bg2:"#14532d",primary:"#15803d",accent:"#4ade80",text:"#f0fdf4",muted:"#86efac",appName:"#dcfce7"},
+        light: {bg1:"#e2e8f0",bg2:"#f8fafc",primary:"#2563eb",accent:"#1d4ed8",text:"#0f172a",muted:"#475569",appName:"#0f172a"}
     };
     if (!presets[preset]) return;
     const p = presets[preset];
@@ -1342,7 +1398,6 @@ window.aplicarPresetVisual = function(preset) {
         const id = {bg1:"cBg1",bg2:"cBg2",primary:"cPrimary",accent:"cAccent",text:"cText",muted:"cMuted",appName:"cAppName"}[k];
         if (id) $(id).value = v;
     });
-    $("cIconBg").value = normalizarHex(p.iconBg, "#ffffff");
     aplicarTema(lerCamposTema(), false);
 };
 
@@ -1704,7 +1759,7 @@ onSnapshot(appsCol, snapshot => {
 });
 
 function renderizarGrid() {
-    const assinatura = JSON.stringify(globalApps.map(a => [a.docId, a.name, a.iconType, a.icon, a.bgColor, a.symbol, a.type, a.url, a.subitems]));
+    const assinatura = JSON.stringify(globalApps.map(a => [a.docId, a.name, a.iconType, a.icon, a.symbol, a.type, a.url, a.subitems]));
     if (assinatura === ultimaAssinaturaGrid) return;
     ultimaAssinaturaGrid = assinatura;
 
@@ -1718,7 +1773,7 @@ function renderizarGrid() {
 
         let iconHtml;
         if (appItem.iconType === "color") {
-            iconHtml = `<div class="app-icon" style="background:${escapeHtml(appItem.bgColor || "#0284c7")}">${escapeHtml(appItem.symbol || "📁")}</div>`;
+            iconHtml = `<div class="app-icon">${escapeHtml(appItem.symbol || "📁")}</div>`;
         } else {
             const src = appItem.icon || "https://cdn-icons-png.flaticon.com/512/2838/2838912.png";
             iconHtml = `<div class="app-icon"><img src="${escapeHtml(src)}" alt="${escapeHtml(appItem.name)}" loading="lazy" decoding="async" onerror="this.style.display='none'"></div>`;
@@ -1731,7 +1786,7 @@ function renderizarGrid() {
     const dicasItem = document.createElement("div");
     dicasItem.className = "app-item";
     dicasItem.onclick = window.abrirModalDicas;
-    dicasItem.innerHTML = `<div class="app-icon" style="background:rgba(56, 189, 248, 0.15);"><span style="font-size:26px">💡</span></div><div class="app-name">Dicas Úteis</div>`;
+    dicasItem.innerHTML = `<div class="app-icon"><span>💡</span></div><div class="app-name">Dicas Úteis</div>`;
     frag.appendChild(dicasItem);
 
     grid.replaceChildren(frag);
@@ -1905,7 +1960,6 @@ window.limparFormularioAdmin = function() {
     $("iconTypeSelect").value = "file";
     $("newAppIcon").value = "";
     $("newAppIconFile").value = "";
-    $("newAppBgColor").value = "#0284c7";
     $("newAppSymbol").value = "";
     $("btnSalvarApp").textContent = "Instalar App";
     window.alternarCamposTipo();
@@ -1928,7 +1982,6 @@ window.salvarNovoApp = async function() {
 
     try {
         let iconData = "";
-        let bgColor = "";
         let symbol = "";
 
         if (iconType === "file") {
@@ -1944,11 +1997,10 @@ window.salvarNovoApp = async function() {
         } else if (iconType === "url") {
             iconData = $("newAppIcon").value.trim();
         } else if (iconType === "color") {
-            bgColor = $("newAppBgColor").value;
             symbol = $("newAppSymbol").value.trim() || name.charAt(0).toUpperCase();
         }
 
-        const appObj = { name, type, iconType, icon: iconData, bgColor, symbol, url: type === "link" ? url : "" };
+        const appObj = { name, type, iconType, icon: iconData, symbol, url: type === "link" ? url : "" };
 
         if (docId) {
             const atual = globalApps.find(a => a.docId === docId);
@@ -1986,7 +2038,6 @@ window.editarApp = function(docId) {
     $("newAppUrl").value = appItem.url || "";
     $("iconTypeSelect").value = appItem.iconType || "url";
     $("newAppIcon").value = appItem.iconType === "url" ? (appItem.icon || "") : "";
-    $("newAppBgColor").value = appItem.bgColor || "#0284c7";
     $("newAppSymbol").value = appItem.symbol || "";
     $("newAppIconFile").value = "";
     $("btnSalvarApp").textContent = "Atualizar App";
