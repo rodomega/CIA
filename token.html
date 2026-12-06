@@ -1,0 +1,1013 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Token BO - 4° BPRv - 4° Cia</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <style>
+    :root {
+      --yellow: #FFD600;
+      --yellow-dark: #E0BC00;
+      --black: #111111;
+      --surface: #1E1E1E;
+      --surface-light: #2B2B2B;
+      --border: #3A3A3A;
+      --text: #F5F5F5;
+      --text-muted: #B0B0B0;
+      --success: #00C853;
+      --blue: #2979FF;
+      --blue-dark: #1565C0;
+      --danger: #FF5252;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--black);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 12px 12px 36px 12px;
+      touch-action: pan-x pan-y;
+    }
+
+    /* Cabeçalho do App */
+    .app-header {
+      width: 100%;
+      max-width: 440px;
+      background: var(--yellow);
+      color: var(--black);
+      border-radius: 12px;
+      padding: 14px 16px;
+      text-align: center;
+      margin-bottom: 14px;
+      box-shadow: 0 4px 14px rgba(255, 214, 0, 0.2);
+      border: 2px solid var(--black);
+    }
+
+    .app-header h1 {
+      font-size: 1.05rem;
+      font-weight: 900;
+      letter-spacing: 0.6px;
+      text-transform: uppercase;
+    }
+
+    .app-header p {
+      font-size: 0.85rem;
+      font-weight: 800;
+      margin-top: 2px;
+    }
+
+    .bt-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 8px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--black);
+      color: var(--text-muted);
+      font-size: 0.72rem;
+      font-weight: 700;
+    }
+
+    .bt-badge.connected {
+      color: var(--success);
+    }
+
+    .bt-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #777;
+    }
+
+    .bt-badge.connected .bt-dot {
+      background: var(--success);
+      box-shadow: 0 0 6px var(--success);
+    }
+
+    /* Painel de Controles */
+    .control-card {
+      width: 100%;
+      max-width: 440px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .field-label {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--yellow);
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+
+    /* Seletor Sim / Não */
+    .toggle-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .toggle-btn {
+      padding: 12px;
+      border-radius: 10px;
+      border: 2px solid var(--border);
+      background: var(--surface-light);
+      color: var(--text-muted);
+      font-size: 0.95rem;
+      font-weight: 800;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .toggle-btn.active {
+      background: var(--yellow);
+      color: var(--black);
+      border-color: var(--yellow);
+    }
+
+    .date-info {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0 2px;
+    }
+
+    .date-info strong {
+      color: var(--text);
+    }
+
+    /* Entrada do Token */
+    .token-builder {
+      display: flex;
+      align-items: stretch;
+      background: var(--black);
+      border: 2px solid var(--yellow);
+      border-radius: 10px;
+      overflow: hidden;
+    }
+
+    .token-prefix {
+      background: var(--surface-light);
+      color: var(--yellow);
+      font-family: "Courier New", Courier, monospace;
+      font-weight: 900;
+      font-size: 1.05rem;
+      padding: 14px 10px;
+      display: flex;
+      align-items: center;
+      user-select: none;
+      border-right: 1px solid var(--border);
+      letter-spacing: 0.5px;
+    }
+
+    .token-input {
+      flex: 1;
+      width: 100%;
+      min-width: 0;
+      background: transparent;
+      border: none;
+      color: #FFFFFF;
+      font-family: "Courier New", Courier, monospace;
+      font-size: 1.35rem;
+      font-weight: 900;
+      padding: 12px 10px;
+      letter-spacing: 2px;
+      outline: none;
+    }
+
+    .token-input::placeholder {
+      color: #555555;
+      letter-spacing: 2px;
+    }
+
+    .clear-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      padding: 0 12px;
+      font-size: 1.1rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .clear-btn:active {
+      color: var(--yellow);
+    }
+
+    /* Botão Bluetooth Principal */
+    .btn-bluetooth {
+      width: 100%;
+      padding: 16px;
+      border: none;
+      border-radius: 12px;
+      background: var(--blue);
+      color: #FFFFFF;
+      font-size: 1.02rem;
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      box-shadow: 0 4px 14px rgba(41, 121, 255, 0.35);
+      transition: transform 0.1s ease, background 0.15s ease;
+    }
+
+    .btn-bluetooth:active {
+      transform: scale(0.98);
+      background: var(--blue-dark);
+    }
+
+    .btn-bluetooth.is-connected {
+      background: var(--success);
+      color: var(--black);
+      box-shadow: 0 4px 14px rgba(0, 200, 83, 0.35);
+    }
+
+    /* Botão de Impressão Padrão */
+    .btn-print {
+      width: 100%;
+      padding: 14px;
+      border: none;
+      border-radius: 12px;
+      background: var(--yellow);
+      color: var(--black);
+      font-size: 0.96rem;
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      box-shadow: 0 4px 12px rgba(255, 214, 0, 0.25);
+      transition: transform 0.1s ease, background 0.15s ease;
+    }
+
+    .btn-print:active {
+      transform: scale(0.98);
+      background: var(--yellow-dark);
+    }
+
+    .secondary-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .btn-sec {
+      padding: 10px 8px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface-light);
+      color: var(--text);
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+    }
+
+    .btn-sec:active {
+      border-color: var(--yellow);
+      color: var(--yellow);
+    }
+
+    .bt-status-box {
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      background: #141414;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 10px;
+      text-align: center;
+      line-height: 1.35;
+    }
+
+    .bt-status-box strong {
+      color: var(--yellow);
+    }
+
+    /* Área de Pré-visualização da Bobina Térmica 58mm */
+    .preview-wrapper {
+      width: 100%;
+      max-width: 440px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .preview-label {
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+    }
+
+    /* Cupom Térmico (58mm = ~220px a 260px na tela) */
+    #receipt {
+      width: 58mm;
+      max-width: 100%;
+      background: #FFFFFF;
+      color: #000000;
+      padding: 4mm 3mm 10mm 3mm;
+      font-family: Arial, Helvetica, sans-serif;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.7);
+      border-radius: 2px;
+      text-align: center;
+    }
+
+    .r-header {
+      border-bottom: 1.5px solid #000000;
+      padding-bottom: 2.5mm;
+      margin-bottom: 3mm;
+    }
+
+    .r-title {
+      font-size: 13pt;
+      font-weight: 900;
+      line-height: 1.15;
+      letter-spacing: 0.3px;
+      color: #000000;
+    }
+
+    .r-subtitle {
+      font-size: 11.5pt;
+      font-weight: 800;
+      margin-top: 1mm;
+      color: #000000;
+    }
+
+    .r-doc-type {
+      font-size: 8.5pt;
+      font-weight: 700;
+      text-transform: uppercase;
+      margin-top: 1.5mm;
+      letter-spacing: 0.4px;
+    }
+
+    .r-token-box {
+      border: 1.5px solid #000000;
+      padding: 2.5mm 1.5mm;
+      margin: 2.5mm 0;
+      background: #FFFFFF;
+    }
+
+    .r-token-label {
+      font-size: 7.5pt;
+      font-weight: 800;
+      text-transform: uppercase;
+      margin-bottom: 1mm;
+    }
+
+    .r-token-value {
+      font-family: "Courier New", Courier, monospace;
+      font-size: 11pt;
+      font-weight: 900;
+      letter-spacing: 0.3px;
+      word-break: break-all;
+      color: #000000;
+    }
+
+    .r-token-value.incomplete {
+      opacity: 0.45;
+    }
+
+    .r-instructions {
+      font-size: 8pt;
+      font-weight: 700;
+      line-height: 1.25;
+      margin-top: 2mm;
+    }
+
+    .r-url {
+      font-size: 7.6pt;
+      font-weight: 800;
+      margin: 1.5mm 0 2.5mm 0;
+      word-break: break-all;
+      color: #000000;
+    }
+
+    .r-qr-container {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      margin: 2mm auto 3mm auto;
+      padding: 1.5mm;
+      background: #FFFFFF;
+    }
+
+    .r-qr-container img,
+    .r-qr-container canvas {
+      display: block !important;
+      width: 34mm !important;
+      height: 34mm !important;
+      image-rendering: pixelated;
+    }
+
+    .r-divider {
+      border-top: 1px dashed #000000;
+      margin: 2.5mm 0;
+    }
+
+    .r-oath {
+      font-size: 7.2pt;
+      font-weight: 700;
+      line-height: 1.3;
+      text-align: center;
+      font-style: italic;
+      color: #000000;
+      margin-top: 1.5mm;
+    }
+
+    .r-cut-space {
+      height: 8mm;
+    }
+
+    /* Toast de feedback */
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%) translateY(80px);
+      background: var(--yellow);
+      color: var(--black);
+      font-weight: 800;
+      font-size: 0.85rem;
+      padding: 10px 18px;
+      border-radius: 999px;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.6);
+      opacity: 0;
+      transition: all 0.25s ease;
+      z-index: 999;
+      white-space: nowrap;
+      max-width: 92vw;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .toast.show {
+      transform: translateX(-50%) translateY(0);
+      opacity: 1;
+    }
+
+    /* ESTILOS EXCLUSIVOS DE IMPRESSÃO TÉRMICA 58MM */
+    @media print {
+      @page {
+        size: 58mm auto;
+        margin: 0mm;
+      }
+
+      html, body {
+        width: 58mm !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        background: #FFFFFF !important;
+        color: #000000 !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+
+      .app-header,
+      .control-card,
+      .preview-label,
+      .toast {
+        display: none !important;
+      }
+
+      .preview-wrapper {
+        width: 58mm !important;
+        max-width: 58mm !important;
+        margin: 0 !important;
+        padding: 0 !important;
+      }
+
+      #receipt {
+        width: 54mm !important;
+        max-width: 54mm !important;
+        margin: 0 auto !important;
+        padding: 2mm 1mm 8mm 1mm !important;
+        box-shadow: none !important;
+        border: none !important;
+      }
+
+      .r-token-value.incomplete {
+        opacity: 1 !important;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="app-header">
+    <h1>Policiamento Rodoviário</h1>
+    <p>4° BPRv - 4° Cia • Protocolo BO</p>
+    <div id="btBadge" class="bt-badge">
+      <span class="bt-dot"></span>
+      <span id="btBadgeText">Bluetooth: Desconectado</span>
+    </div>
+  </header>
+
+  <main class="control-card">
+    <div class="field-group">
+      <span class="field-label">Ocorrência de data anterior?</span>
+      <div class="toggle-row">
+        <button type="button" id="btnNo" class="toggle-btn active" onclick="setPreviousDay(false)">NÃO (Hoje)</button>
+        <button type="button" id="btnYes" class="toggle-btn" onclick="setPreviousDay(true)">SIM (Ontem)</button>
+      </div>
+      <div class="date-info">
+        <span>Data aplicada no BO:</span>
+        <strong id="displayDate">--/--/----</strong>
+      </div>
+    </div>
+
+    <div class="field-group">
+      <label class="field-label" for="boNumber">Número do BO (5 últimos dígitos)</label>
+      <div class="token-builder">
+        <span class="token-prefix" id="prefixDisplay">BO2026120610</span>
+        <input
+          type="tel"
+          id="boNumber"
+          class="token-input"
+          inputmode="numeric"
+          pattern="[0-9]*"
+          maxlength="5"
+          placeholder="00000"
+          autocomplete="off"
+          autofocus
+        />
+        <button type="button" class="clear-btn" onclick="clearInput()" title="Limpar">✕</button>
+      </div>
+    </div>
+
+    <button type="button" id="btnBtPrint" class="btn-bluetooth" onclick="connectBluetoothAndPrint()">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+        <polyline points="6.5 6.5 17.5 17.5 12 23 12 1 17.5 6.5 6.5 17.5"/>
+      </svg>
+      <span id="btnBtLabel">Conectar Bluetooth e Imprimir</span>
+    </button>
+
+    <button type="button" class="btn-print" onclick="triggerStandardPrint()">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+        <polyline points="6 9 6 2 18 2 18 9"/>
+        <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/>
+        <rect x="6" y="14" width="12" height="8"/>
+      </svg>
+      Imprimir Direto (Sistema / App)
+    </button>
+
+    <div class="secondary-actions">
+      <button type="button" class="btn-sec" onclick="copyToken()">
+        📋 Copiar Token
+      </button>
+      <button type="button" id="btnDisconnectBt" class="btn-sec" onclick="disconnectBluetooth()" style="display: none;">
+        🔌 Desconectar BT
+      </button>
+      <button type="button" id="btnCopyReceipt" class="btn-sec" onclick="copyReceiptText()">
+        📄 Copiar Cupom
+      </button>
+    </div>
+
+    <div class="bt-status-box" id="btStatusBox">
+      Toque em <strong>Conectar Bluetooth e Imprimir</strong> para ligar o Bluetooth, sincronizar a <strong>Leopardo Promax</strong> e imprimir.
+    </div>
+  </main>
+
+  <section class="preview-wrapper">
+    <span class="preview-label">Pré-visualização • Bobina 58mm</span>
+
+    <div id="receipt">
+      <div class="r-header">
+        <div class="r-title">POLICIAMENTO RODOVIÁRIO</div>
+        <div class="r-subtitle">4° BPRv - 4° Cia</div>
+        <div class="r-doc-type">Protocolo de Boletim de Ocorrência</div>
+      </div>
+
+      <div class="r-token-box">
+        <div class="r-token-label">Número / Token do BO</div>
+        <div class="r-token-value incomplete" id="receiptToken">BO2026120610_____</div>
+      </div>
+
+      <div class="r-instructions">
+        Consulte e imprima seu Boletim de Ocorrência acessando o portal ou apontando a câmera para o QR Code:
+      </div>
+
+      <div class="r-url">https://bopm.policiamilitar.sp.gov.br</div>
+
+      <div class="r-qr-container" id="qrcode"></div>
+
+      <div class="r-divider"></div>
+
+      <div class="r-oath">
+        "Nós, Policiais Militares, sob a proteção de Deus, estamos compromissados com a defesa da vida, da integridade física e da dignidade da pessoa humana."
+      </div>
+
+      <div class="r-cut-space"></div>
+    </div>
+  </section>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    const PORTAL_URL = "https://bopm.policiamilitar.sp.gov.br";
+    const AREA_CODE = "10";
+    let usePreviousDay = false;
+
+    // Variáveis Bluetooth (Web Bluetooth API)
+    let btDevice = null;
+    let btCharacteristic = null;
+
+    // Serviços BLE comuns em impressoras térmicas (Leopardo Promax / MPT-II / ZJ-58)
+    const BLE_PRINTER_SERVICES = [
+      "000018f0-0000-1000-8000-00805f9b34fb",
+      "e7810a71-73ae-499d-8c15-faa9aef0c3f2",
+      "49535343-fe7d-4ae5-8fa9-9fafd205e455",
+      "0000ff00-0000-1000-8000-00805f9b34fb",
+      "0000fee7-0000-1000-8000-00805f9b34fb"
+    ];
+
+    const boInput = document.getElementById("boNumber");
+    const prefixDisplay = document.getElementById("prefixDisplay");
+    const receiptToken = document.getElementById("receiptToken");
+    const displayDate = document.getElementById("displayDate");
+    const btnYes = document.getElementById("btnYes");
+    const btnNo = document.getElementById("btnNo");
+
+    // Gera QR Code nítido para o portal da PMESP
+    new QRCode(document.getElementById("qrcode"), {
+      text: PORTAL_URL,
+      width: 240,
+      height: 240,
+      colorDark: "#000000",
+      colorLight: "#ffffff",
+      correctLevel: QRCode.CorrectLevel.M
+    });
+
+    function getTargetDate() {
+      const now = new Date();
+      if (usePreviousDay) {
+        now.setDate(now.getDate() - 1);
+      }
+      return now;
+    }
+
+    function formatPrefix() {
+      const d = getTargetDate();
+      const yyyy = d.getFullYear().toString();
+      const mm = String(d.getMonth() + 1).padStart(2, "0");
+      const dd = String(d.getDate()).padStart(2, "0");
+
+      displayDate.textContent = `${dd}/${mm}/${yyyy}`;
+      return `BO${yyyy}${mm}${dd}${AREA_CODE}`;
+    }
+
+    function updateToken() {
+      const prefix = formatPrefix();
+      prefixDisplay.textContent = prefix;
+
+      const cleanDigits = boInput.value.replace(/\D/g, "").slice(0, 5);
+      if (boInput.value !== cleanDigits) {
+        boInput.value = cleanDigits;
+      }
+
+      if (cleanDigits.length === 5) {
+        receiptToken.textContent = prefix + cleanDigits;
+        receiptToken.classList.remove("incomplete");
+      } else {
+        const padded = cleanDigits.padEnd(5, "_");
+        receiptToken.textContent = prefix + padded;
+        receiptToken.classList.add("incomplete");
+      }
+    }
+
+    function setPreviousDay(isPrev) {
+      usePreviousDay = isPrev;
+      btnYes.classList.toggle("active", isPrev);
+      btnNo.classList.toggle("active", !isPrev);
+      updateToken();
+      boInput.focus();
+    }
+
+    function clearInput() {
+      boInput.value = "";
+      updateToken();
+      boInput.focus();
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById("toast");
+      toast.textContent = msg;
+      toast.classList.add("show");
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => {
+        toast.classList.remove("show");
+      }, 2800);
+    }
+
+    function validateToken() {
+      const digits = boInput.value.replace(/\D/g, "");
+      if (digits.length < 5) {
+        showToast("Digite os 5 números finais do BO!");
+        boInput.focus();
+        return false;
+      }
+      return true;
+    }
+
+    function updateBtUI(connected, deviceName = "") {
+      const badge = document.getElementById("btBadge");
+      const badgeText = document.getElementById("btBadgeText");
+      const btnBt = document.getElementById("btnBtPrint");
+      const btnBtLabel = document.getElementById("btnBtLabel");
+      const statusBox = document.getElementById("btStatusBox");
+      const btnDisconnect = document.getElementById("btnDisconnectBt");
+      const btnCopyReceipt = document.getElementById("btnCopyReceipt");
+
+      if (connected) {
+        badge.classList.add("connected");
+        badgeText.textContent = `BT Conectado: ${deviceName || "Impressora"}`;
+        btnBt.classList.add("is-connected");
+        btnBtLabel.textContent = `Imprimir na ${deviceName || "Impressora"}`;
+        statusBox.innerHTML = `Sincronizada com <strong>${deviceName}</strong>. Toque no botão azul/verde acima para imprimir direto.`;
+        btnDisconnect.style.display = "flex";
+        btnCopyReceipt.style.display = "none";
+      } else {
+        badge.classList.remove("connected");
+        badgeText.textContent = "Bluetooth: Desconectado";
+        btnBt.classList.remove("is-connected");
+        btnBtLabel.textContent = "Conectar Bluetooth e Imprimir";
+        statusBox.innerHTML = `Toque em <strong>Conectar Bluetooth e Imprimir</strong> para ligar o Bluetooth, sincronizar a <strong>Leopardo Promax</strong> e imprimir.`;
+        btnDisconnect.style.display = "none";
+        btnCopyReceipt.style.display = "flex";
+      }
+    }
+
+    function removeAccents(str) {
+      return str.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/°/g, "o");
+    }
+
+    function buildEscPosPayload(fullToken) {
+      const encoder = new TextEncoder();
+      const chunks = [];
+
+      const pushBytes = (arr) => chunks.push(new Uint8Array(arr));
+      const pushText = (txt) => chunks.push(encoder.encode(removeAccents(txt)));
+
+      // Inicializa impressora
+      pushBytes([0x1B, 0x40]);
+
+      // Centralizado + Negrito + Dupla altura/largura para Cabeçalho
+      pushBytes([0x1B, 0x61, 0x01]);
+      pushBytes([0x1B, 0x45, 0x01]);
+      pushBytes([0x1D, 0x21, 0x01]);
+      pushText("POLICIAMENTO RODOVIARIO\n");
+      pushText("4o BPRv - 4o Cia\n");
+      pushBytes([0x1D, 0x21, 0x00]);
+      pushBytes([0x1B, 0x45, 0x00]);
+      pushText("Protocolo de Boletim de Ocorrencia\n");
+      pushText("--------------------------------\n");
+
+      // Token do BO em destaque
+      pushText("NUMERO / TOKEN DO BO:\n");
+      pushBytes([0x1B, 0x45, 0x01]);
+      pushBytes([0x1D, 0x21, 0x11]);
+      pushText(fullToken + "\n");
+      pushBytes([0x1D, 0x21, 0x00]);
+      pushBytes([0x1B, 0x45, 0x00]);
+      pushText("--------------------------------\n");
+
+      // Orientações e Link
+      pushText("Consulte e imprima seu BO no site\nou escaneie o QR Code abaixo:\n\n");
+      pushBytes([0x1B, 0x45, 0x01]);
+      pushText(PORTAL_URL + "\n\n");
+      pushBytes([0x1B, 0x45, 0x00]);
+
+      // QR Code nativo ESC/POS (GS ( k)
+      const qrData = encoder.encode(PORTAL_URL);
+      const storeLen = qrData.length + 3;
+      const pL = storeLen & 0xFF;
+      const pH = (storeLen >> 8) & 0xFF;
+
+      // Modelo 2
+      pushBytes([0x1D, 0x28, 0x6B, 0x04, 0x00, 0x31, 0x41, 0x32, 0x00]);
+      // Tamanho do módulo (6)
+      pushBytes([0x1D, 0x28, 0x6B, 0x03, 0x00, 0x31, 0x43, 0x06]);
+      // Correção de erro M (49)
+      pushBytes([0x1D, 0x28, 0x6B, 0x03, 0x00, 0x31, 0x45, 0x31]);
+      // Armazena dados
+      pushBytes([0x1D, 0x28, 0x6B, pL, pH, 0x31, 0x50, 0x30]);
+      chunks.push(qrData);
+      // Imprime QR Code
+      pushBytes([0x1D, 0x28, 0x6B, 0x03, 0x00, 0x31, 0x51, 0x30]);
+
+      pushText("\n--------------------------------\n");
+
+      // Juramento PMESP em fonte compacta (Font B)
+      pushBytes([0x1B, 0x4D, 0x01]);
+      pushText("\"Nos, Policiais Militares, sob a protecao de Deus, estamos compromissados com a defesa da vida, da integridade fisica e da dignidade da pessoa humana.\"\n");
+      pushBytes([0x1B, 0x4D, 0x00]);
+
+      // Avanço de papel para destaque na serrilha
+      pushText("\n\n\n\n");
+
+      // Concatena todos os blocos
+      const totalLength = chunks.reduce((acc, c) => acc + c.length, 0);
+      const result = new Uint8Array(totalLength);
+      let offset = 0;
+      for (const chunk of chunks) {
+        result.set(chunk, offset);
+        offset += chunk.length;
+      }
+      return result;
+    }
+
+    async function writeInChunks(characteristic, data) {
+      const CHUNK_SIZE = 20;
+      for (let i = 0; i < data.length; i += CHUNK_SIZE) {
+        const slice = data.slice(i, i + CHUNK_SIZE);
+        if (characteristic.properties.writeWithoutResponse) {
+          await characteristic.writeValueWithoutResponse(slice);
+        } else {
+          await characteristic.writeValue(slice);
+        }
+        await new Promise((r) => setTimeout(r, 15));
+      }
+    }
+
+    async function connectBluetoothAndPrint() {
+      if (!validateToken()) return;
+
+      const fullToken = formatPrefix() + boInput.value.replace(/\D/g, "");
+
+      // Verifica suporte à Web Bluetooth API
+      if (!navigator.bluetooth) {
+        showToast("Navegador sem Web Bluetooth. Abrindo impressão...");
+        setTimeout(() => window.print(), 400);
+        return;
+      }
+
+      try {
+        // Se já estiver conectado, envia direto para a impressora
+        if (btDevice && btDevice.gatt.connected && btCharacteristic) {
+          showToast("Enviando para " + (btDevice.name || "impressora") + "...");
+          const payload = buildEscPosPayload(fullToken);
+          await writeInChunks(btCharacteristic, payload);
+          showToast("Comprovante impresso com sucesso!");
+          return;
+        }
+
+        showToast("Ativando Bluetooth e buscando impressora...");
+
+        // Solicita ao sistema ligar o Bluetooth e abre janela de pareamento
+        btDevice = await navigator.bluetooth.requestDevice({
+          acceptAllDevices: true,
+          optionalServices: BLE_PRINTER_SERVICES
+        });
+
+        btDevice.addEventListener("gattserverdisconnected", () => {
+          btCharacteristic = null;
+          updateBtUI(false);
+          showToast("Impressora Bluetooth desconectada.");
+        });
+
+        showToast("Sincronizando com " + (btDevice.name || "impressora") + "...");
+        const server = await btDevice.gatt.connect();
+
+        // Procura característica de escrita entre os serviços disponíveis
+        let foundChar = null;
+        for (const serviceUuid of BLE_PRINTER_SERVICES) {
+          try {
+            const service = await server.getPrimaryService(serviceUuid);
+            const chars = await service.getCharacteristics();
+            for (const c of chars) {
+              if (c.properties.write || c.properties.writeWithoutResponse) {
+                foundChar = c;
+                break;
+              }
+            }
+            if (foundChar) break;
+          } catch (_) {
+            // Ignora serviços não presentes neste modelo
+          }
+        }
+
+        if (!foundChar) {
+          // Impressora pareada no Bluetooth Clássico (SPP/RawBT) sem canal BLE de escrita
+          updateBtUI(true, btDevice.name || "Leopardo Promax");
+          showToast("Sincronizada! Abrindo fila de impressão...");
+          setTimeout(() => window.print(), 450);
+          return;
+        }
+
+        btCharacteristic = foundChar;
+        updateBtUI(true, btDevice.name || "Leopardo Promax");
+
+        const payload = buildEscPosPayload(fullToken);
+        await writeInChunks(btCharacteristic, payload);
+        showToast("Impresso na " + (btDevice.name || "Leopardo Promax") + "!");
+      } catch (err) {
+        if (err && err.name === "NotFoundError") {
+          showToast("Seleção de impressora cancelada.");
+        } else {
+          showToast("Erro no BT direto. Abrindo impressão do sistema...");
+          setTimeout(() => window.print(), 500);
+        }
+      }
+    }
+
+    function disconnectBluetooth() {
+      if (btDevice && btDevice.gatt && btDevice.gatt.connected) {
+        btDevice.gatt.disconnect();
+      }
+      btDevice = null;
+      btCharacteristic = null;
+      updateBtUI(false);
+      showToast("Bluetooth desconectado.");
+    }
+
+    function triggerStandardPrint() {
+      if (!validateToken()) return;
+      window.print();
+    }
+
+    function copyToken() {
+      const digits = boInput.value.replace(/\D/g, "");
+      const fullToken = formatPrefix() + digits;
+      navigator.clipboard.writeText(fullToken).then(() => {
+        showToast("Token copiado: " + fullToken);
+      });
+    }
+
+    function copyReceiptText() {
+      const digits = boInput.value.replace(/\D/g, "");
+      if (digits.length < 5) {
+        showToast("Digite os 5 números finais do BO!");
+        boInput.focus();
+        return;
+      }
+      const fullToken = formatPrefix() + digits;
+      const text =
+`POLICIAMENTO RODOVIARIO
+4o BPRv - 4o Cia
+Protocolo de Boletim de Ocorrencia
+
+TOKEN DO BO:
+${fullToken}
+
+Acesse para consultar/imprimir:
+${PORTAL_URL}
+
+"Nos, Policiais Militares, sob a protecao de Deus, estamos compromissados com a defesa da vida, da integridade fisica e da dignidade da pessoa humana."`;
+
+      navigator.clipboard.writeText(text).then(() => {
+        showToast("Texto do cupom copiado!");
+      });
+    }
+
+    boInput.addEventListener("input", updateToken);
+
+    boInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        connectBluetoothAndPrint();
+      }
+    });
+
+    // Inicializa com a data atual
+    updateToken();
+  </script>
+</body>
+</html>
