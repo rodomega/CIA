@@ -41,8 +41,7 @@
     --titleTracking:1.2px;
     --titleWordSpacing:0px;
     --titleTransform:uppercase;
-    --stackWidth:clamp(116px, 31vw, 152px);
-    --stackBottomSpace:64px;
+    --stackBottomSpace:68px;
 }
 *{
     box-sizing:border-box;
@@ -135,6 +134,7 @@ body{
     min-width:0;
     cursor:pointer;
     transition:transform .1s;
+    position:relative;
 }
 .app-item:active{transform:scale(.92)}
 .app-icon{
@@ -174,72 +174,102 @@ body{
     font-weight:500;
 }
 
-/* PILHA E GAVETA INFERIOR DIREITA */
+/* GAVETA FLUTUANTE COM BOTÃO HAMBÚRGUER MOBILE */
 .bottom-right-stack{
     position:fixed;
-    right:8px;
-    bottom:max(8px, env(safe-area-inset-bottom, 8px));
+    right:12px;
+    bottom:max(12px, env(safe-area-inset-bottom, 12px));
     z-index:950;
     display:flex;
     flex-direction:column;
-    align-items:stretch;
-    width:var(--stackWidth);
-    gap:4px;
+    align-items:flex-end;
+    gap:8px;
 }
-
-.drawer-top-row{
-    display:flex;
-    align-items:stretch;
-    gap:4px;
-    width:100%;
-}
-
-.drawer-toggle-btn{
-    width:28px;
-    flex-shrink:0;
-    background:rgba(15,23,42,.92);
-    border:1px solid rgba(255,255,255,.22);
-    border-radius:9px;
-    color:var(--accent);
-    font-size:0.78rem;
-    font-weight:800;
-    cursor:pointer;
-    display:flex;
-    align-items:center;
-    justify-content:center;
-    box-shadow:0 4px 12px rgba(0,0,0,.38);
-    backdrop-filter:blur(6px);
-    -webkit-backdrop-filter:blur(6px);
-    transition:transform .12s ease, border-color .15s ease, background .15s ease;
-}
-.drawer-toggle-btn:active{transform:scale(.95)}
 
 .drawer-items{
-    display:none;
+    display:flex;
     flex-direction:column;
     align-items:stretch;
-    gap:4px;
-    width:100%;
-    background:rgba(15,23,42,.78);
-    border:1px solid rgba(56,189,248,.28);
-    border-radius:11px;
-    padding:5px;
-    box-shadow:0 8px 20px rgba(0,0,0,.48);
+    width:186px;
+    gap:6px;
+    background:rgba(15,23,42,.92);
+    border:1px solid rgba(56,189,248,.32);
+    border-radius:14px;
+    padding:8px;
+    box-shadow:0 10px 28px rgba(0,0,0,.55);
+    backdrop-filter:blur(10px);
+    -webkit-backdrop-filter:blur(10px);
+    opacity:0;
+    transform:translateY(12px) scale(0.94);
+    transform-origin:bottom right;
+    pointer-events:none;
+    visibility:hidden;
+    transition:opacity .22s cubic-bezier(0.22, 1, 0.36, 1),
+               transform .22s cubic-bezier(0.22, 1, 0.36, 1),
+               visibility .22s;
+}
+
+.bottom-right-stack.open .drawer-items{
+    opacity:1;
+    transform:translateY(0) scale(1);
+    pointer-events:auto;
+    visibility:visible;
+}
+
+.hamburger-btn{
+    width:48px;
+    height:48px;
+    border-radius:14px;
+    background:rgba(15,23,42,.94);
+    border:1px solid rgba(56,189,248,.4);
+    box-shadow:0 6px 18px rgba(0,0,0,.48);
     backdrop-filter:blur(8px);
     -webkit-backdrop-filter:blur(8px);
-}
-.bottom-right-stack.open .drawer-items{
+    cursor:pointer;
     display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    gap:5px;
+    padding:0;
+    transition:transform .15s ease, background .2s ease, border-color .2s ease;
+}
+.hamburger-btn:active{
+    transform:scale(.92);
+}
+.bottom-right-stack.open .hamburger-btn{
+    background:var(--primary);
+    border-color:var(--accent);
+}
+.hamburger-line{
+    width:22px;
+    height:2.5px;
+    background:#f8fafc;
+    border-radius:2px;
+    transition:transform .25s cubic-bezier(0.22, 1, 0.36, 1), opacity .2s ease;
+    transform-origin:center;
+}
+.bottom-right-stack.open .hamburger-line:nth-child(1){
+    transform:translateY(7.5px) rotate(45deg);
+}
+.bottom-right-stack.open .hamburger-line:nth-child(2){
+    opacity:0;
+    transform:scaleX(0);
+}
+.bottom-right-stack.open .hamburger-line:nth-child(3){
+    transform:translateY(-7.5px) rotate(-45deg);
 }
 
 .stack-btn{
     width:100%;
-    background:rgba(15,23,42,.92);
-    border:1px solid rgba(255,255,255,.2);
-    border-radius:9px;
-    padding:5px 6px;
-    font-size:clamp(0.64rem, 2.25vw, 0.74rem);
-    font-weight:600;
+    min-height:38px;
+    background:rgba(30,41,59,.92);
+    border:1px solid rgba(255,255,255,.16);
+    border-radius:10px;
+    padding:8px 10px;
+    font-size:0.76rem;
+    font-weight:700;
+    letter-spacing:0.4px;
     line-height:1.2;
     cursor:pointer;
     color:#f8fafc;
@@ -247,60 +277,19 @@ body{
     display:flex;
     align-items:center;
     justify-content:center;
-    gap:3px;
-    box-shadow:0 4px 12px rgba(0,0,0,.38);
-    backdrop-filter:blur(6px);
-    -webkit-backdrop-filter:blur(6px);
+    gap:5px;
     transition:transform .12s ease, border-color .15s ease, background .15s ease;
     white-space:nowrap;
     overflow:hidden;
     text-overflow:ellipsis;
 }
-.drawer-top-row .stack-btn{
-    flex:1;
-    min-width:0;
-}
 .stack-btn:active{transform:scale(.96)}
-.stack-btn:hover{border-color:rgba(255,255,255,.35);color:#fff}
+.stack-btn:hover{border-color:rgba(56,189,248,.45);color:#fff}
 
-#geoCepBtn.copiado{
-    background:rgba(34,197,94,.92);
-    border-color:rgba(34,197,94,.98);
-    color:#fff;
-}
-
-#coordLivePanel{
-    flex-direction:column;
-    align-items:flex-start;
-    gap:2px;
-    font-family:ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-    color:#e2e8f0;
-    font-size:clamp(0.58rem, 2.05vw, 0.68rem);
-    line-height:1.15;
-}
-.coord-line{
-    display:flex;
-    align-items:center;
-    justify-content:space-between;
-    width:100%;
-    gap:3px;
-}
-#coordLivePanel .coord-label{
-    color:var(--accent);
-    font-weight:700;
-    font-size:0.58rem;
-}
-#coordLivePanel .coord-acc{
-    color:#94a3b8;
-    font-size:0.56rem;
-}
+#geoCepBtn.copiado,
 #coordLivePanel.copiado{
     background:rgba(34,197,94,.92);
     border-color:rgba(34,197,94,.98);
-    color:#fff;
-}
-#coordLivePanel.copiado .coord-label,
-#coordLivePanel.copiado .coord-acc{
     color:#fff;
 }
 
@@ -310,11 +299,9 @@ body{
     color:#fff;
 }
 
-/* Telas pequenas / compactas (ex.: 360px - 390px ou altura reduzida) */
 @media(max-width: 390px) {
     :root{
-        --stackWidth:118px;
-        --stackBottomSpace:58px;
+        --stackBottomSpace:64px;
     }
     body{
         padding:max(6px, env(safe-area-inset-top, 6px)) 6px max(6px, env(safe-area-inset-bottom, 6px));
@@ -324,19 +311,11 @@ body{
         min-height:40px;
     }
     .bottom-right-stack{
-        right:6px;
-        bottom:max(6px, env(safe-area-inset-bottom, 6px));
+        right:10px;
+        bottom:max(10px, env(safe-area-inset-bottom, 10px));
     }
     .grid-apps{
         gap:min(var(--appGap), 10px) 4px;
-    }
-    .stack-btn{
-        padding:4px 5px;
-        font-size:0.65rem;
-        border-radius:8px;
-    }
-    #coordLivePanel{
-        font-size:0.58rem;
     }
 }
 
@@ -431,7 +410,6 @@ hr.sep{border:0;border-top:1px solid var(--border);margin:12px 0}
 /* Tablets / Desktop */
 @media(min-width: 768px) {
     :root{
-        --stackWidth:176px;
         --stackBottomSpace:36px;
         --iconSize:62px;
         --iconRadius:16px;
@@ -439,7 +417,7 @@ hr.sep{border:0;border-top:1px solid var(--border);margin:12px 0}
         --titleSize:20px;
     }
     html, body{height:auto;min-height:100%;overflow:auto}
-    body{padding:24px 24px 220px}
+    body{padding:24px 24px 120px}
     .phone-container{max-width:850px;height:auto}
     .header{padding:20px 8px 22px;min-height:76px}
     .grid-apps{
@@ -454,11 +432,7 @@ hr.sep{border:0;border-top:1px solid var(--border);margin:12px 0}
         font-size:30px;
     }
     .app-name{font-size:0.78rem}
-    .bottom-right-stack{right:18px;bottom:18px;gap:7px}
-    .stack-btn{font-size:0.84rem;padding:8px 12px}
-    #coordLivePanel{font-size:0.76rem}
-    #coordLivePanel .coord-label{font-size:0.7rem}
-    #coordLivePanel .coord-acc{font-size:0.7rem}
+    .bottom-right-stack{right:18px;bottom:18px}
 }
 </style>
 </head>
@@ -477,22 +451,22 @@ hr.sep{border:0;border-top:1px solid var(--border);margin:12px 0}
 
 <div class="bottom-right-stack" id="bottomRightStack">
     <div class="drawer-items" id="drawerItems">
-        <button id="geoCepBtn" class="stack-btn" type="button" title="Toque para buscar e copiar o CEP atual">📮 GeoCEP</button>
+        <button id="geoCepBtn" class="stack-btn" type="button" title="Toque para buscar e copiar o CEP atual">COPIAR CEP</button>
 
-        <div id="coordLivePanel" class="stack-btn" title="Toque para copiar coordenadas">
-            <div class="coord-line"><span class="coord-label">LAT</span><span id="liveLat">--</span></div>
-            <div class="coord-line"><span class="coord-label">LNG</span><span id="liveLng">--</span><span class="coord-acc" id="liveAcc">GPS...</span></div>
-        </div>
+        <button id="coordLivePanel" class="stack-btn" type="button" title="Toque para copiar latitude e longitude">GEO LOCALIZAÇÃO</button>
 
-        <a class="stack-btn" href="mailto:marcos.munhoz07@gmail.com?subject=Sugest%C3%A3o%20para%20o%20Painel%20Operacional">✉️ Sugestões</a>
+        <button id="editPageBtn" class="stack-btn" type="button" onclick="abrirAcessoEdicaoPagina()">EDITAR PÁGINA</button>
 
-        <button id="installAppBtn" class="stack-btn" type="button" onclick="instalarAplicativo()">📲 Instalador</button>
+        <a class="stack-btn" href="mailto:marcos.munhoz07@gmail.com?subject=Sugest%C3%A3o%20para%20o%20Painel%20Operacional" onclick="alternarGaveta(false)">SUGESTÕES</a>
+
+        <button id="installAppBtn" class="stack-btn" type="button" onclick="instalarAplicativo()">INSTALADOR</button>
     </div>
 
-    <div class="drawer-top-row">
-        <button id="editPageBtn" class="stack-btn" type="button" onclick="abrirAcessoEdicaoPagina()">Editar página</button>
-        <button id="drawerToggleBtn" class="drawer-toggle-btn" type="button" aria-expanded="false" aria-label="Abrir gaveta" onclick="alternarGaveta()">▲</button>
-    </div>
+    <button id="hamburgerBtn" class="hamburger-btn" type="button" aria-expanded="false" aria-label="Abrir menu" onclick="alternarGaveta()">
+        <span class="hamburger-line"></span>
+        <span class="hamburger-line"></span>
+        <span class="hamburger-line"></span>
+    </button>
 </div>
 
 <!-- DICAS ÚTEIS MODAL -->
@@ -897,6 +871,16 @@ const CACHE_THEME_KEY = "painel_op_theme_v3";
 const CACHE_APPS_KEY = "painel_op_apps_v1";
 const INSTALLED_FLAG_KEY = "painel_op_installed_v1";
 
+/* =========================================================
+   DURAÇÕES PADRÃO PARA FUTURA MONETIZAÇÃO PIX (EM MS)
+   ========================================================= */
+const PLANOS_DURACAO_MS = {
+    diario: 24 * 60 * 60 * 1000,         // 24 horas
+    mensal: 30 * 24 * 60 * 60 * 1000,    // 30 dias corridos
+    anual: 365 * 24 * 60 * 60 * 1000,    // 365 dias corridos
+    vitalicio: null                      // Sem expiração
+};
+
 const DEFAULT_THEME = {
     title: "PAINEL OPERACIONAL",
     titleFont: "'Chakra Petch', sans-serif",
@@ -947,35 +931,29 @@ let manifestBlobUrl = "";
 const $ = id => document.getElementById(id);
 
 /* =========================================================
-   GAVETA INFERIOR DIREITA E AJUSTE DE ESPAÇO
+   GAVETA HAMBÚRGUER INFERIOR DIREITA
    ========================================================= */
 window.alternarGaveta = function(forcarEstado) {
     const stack = $("bottomRightStack");
-    const toggleBtn = $("drawerToggleBtn");
-    if (!stack || !toggleBtn) return;
+    const btn = $("hamburgerBtn");
+    if (!stack || !btn) return;
 
     const deveAbrir = typeof forcarEstado === "boolean"
         ? forcarEstado
         : !stack.classList.contains("open");
 
     stack.classList.toggle("open", deveAbrir);
-    toggleBtn.setAttribute("aria-expanded", deveAbrir ? "true" : "false");
-    toggleBtn.textContent = deveAbrir ? "▼" : "▲";
-    sincronizarEspacoPilhaInferior();
+    btn.setAttribute("aria-expanded", deveAbrir ? "true" : "false");
+    btn.setAttribute("aria-label", deveAbrir ? "Fechar menu" : "Abrir menu");
 };
 
-function sincronizarEspacoPilhaInferior() {
+document.addEventListener("click", (e) => {
     const stack = $("bottomRightStack");
-    if (!stack || window.innerWidth >= 768) {
-        document.documentElement.style.removeProperty("--stackBottomSpace");
-        return;
+    if (!stack || !stack.classList.contains("open")) return;
+    if (!stack.contains(e.target)) {
+        window.alternarGaveta(false);
     }
-    const stackRect = stack.getBoundingClientRect();
-    const alturaSegura = Math.max(56, Math.ceil(stackRect.height + 14));
-    document.documentElement.style.setProperty("--stackBottomSpace", `${alturaSegura}px`);
-}
-
-window.addEventListener("resize", sincronizarEspacoPilhaInferior, { passive: true });
+});
 
 /* =========================================================
    UPLOAD PARA GOOGLE DRIVE VIA GOOGLE APPS SCRIPT
@@ -1039,7 +1017,6 @@ function atualizarVisibilidadeBotaoInstalador() {
     const btn = $("installAppBtn");
     if (!btn) return;
     btn.style.display = appJaEstaInstalado() ? "none" : "flex";
-    sincronizarEspacoPilhaInferior();
 }
 
 function atualizarManifestDinamico(iconUrl, appTitle) {
@@ -1089,6 +1066,7 @@ window.addEventListener("appinstalled", () => {
 });
 
 window.instalarAplicativo = async function() {
+    window.alternarGaveta(false);
     if (deferredInstallPrompt) {
         deferredInstallPrompt.prompt();
         const choice = await deferredInstallPrompt.userChoice;
@@ -1331,7 +1309,6 @@ function aplicarTema(theme, salvarCache = true) {
     $("faviconLink").href = logo;
     $("appleIconLink").href = logo;
     atualizarManifestDinamico(logo, currentTheme.title);
-    sincronizarEspacoPilhaInferior();
 
     if (salvarCache) {
         try { localStorage.setItem(CACHE_THEME_KEY, JSON.stringify(currentTheme)); } catch {}
@@ -1686,7 +1663,6 @@ window.salvarLogo = async function() {
         aplicarTema(DEFAULT_THEME, false);
     }
     atualizarVisibilidadeBotaoInstalador();
-    sincronizarEspacoPilhaInferior();
 })();
 
 onSnapshot(portalConfigRef, snap => {
@@ -1759,7 +1735,7 @@ onSnapshot(appsCol, snapshot => {
 });
 
 function renderizarGrid() {
-    const assinatura = JSON.stringify(globalApps.map(a => [a.docId, a.name, a.iconType, a.icon, a.symbol, a.type, a.url, a.subitems]));
+    const assinatura = JSON.stringify(globalApps.map(a => [a.docId, a.name, a.iconType, a.icon, a.symbol, a.type, a.url, a.subitems, a.isPaid]));
     if (assinatura === ultimaAssinaturaGrid) return;
     ultimaAssinaturaGrid = assinatura;
 
@@ -1790,10 +1766,10 @@ function renderizarGrid() {
     frag.appendChild(dicasItem);
 
     grid.replaceChildren(frag);
-    sincronizarEspacoPilhaInferior();
 }
 
 window.abrirAcessoEdicaoPagina = function() {
+    window.alternarGaveta(false);
     senhaModoAcao = "admin";
     window.abrirModalSenha();
 };
@@ -2009,6 +1985,8 @@ window.salvarNovoApp = async function() {
         } else {
             appObj.createdAt = Date.now();
             appObj.subitems = [];
+            appObj.isPaid = false;
+            appObj.pricing = { diario: 0, mensal: 0, anual: 0, vitalicio: 0 };
             const res = await addDoc(appsCol, appObj);
             if (type === "submenu") {
                 fecharModais();
@@ -2198,19 +2176,14 @@ window.fecharModais = function() {
     document.querySelectorAll(".modal-overlay").forEach(m => m.style.display = "none");
 };
 
-/* GPS EM DUAS LINHAS (LAT EM CIMA / LNG EM BAIXO) + GEOCEP AO CLICAR */
+/* GPS (GEO LOCALIZAÇÃO) + COPIAR CEP */
 let ultimasCoords = null;
 let ultimaPosicaoRaw = null;
-let ultimaPrecisaoGps = 0;
 
 function aplicarPosicaoGPS(pos) {
     const c = pos.coords;
     ultimaPosicaoRaw = { lat: c.latitude, lng: c.longitude };
     ultimasCoords = `${c.latitude.toFixed(6)}, ${c.longitude.toFixed(6)}`;
-    ultimaPrecisaoGps = Math.round(c.accuracy);
-    $("liveLat").textContent = c.latitude.toFixed(5);
-    $("liveLng").textContent = c.longitude.toFixed(5);
-    $("liveAcc").textContent = `±${ultimaPrecisaoGps}m`;
 }
 
 async function buscarECopiarCepAtual() {
@@ -2218,14 +2191,13 @@ async function buscarECopiarCepAtual() {
     if (!btn || btn.dataset.buscando === "1") return;
 
     if (!ultimaPosicaoRaw) {
-        btn.textContent = "📮 Sem GPS";
-        setTimeout(() => { btn.textContent = "📮 GeoCEP"; }, 1400);
+        btn.textContent = "SEM SINAL GPS";
+        setTimeout(() => { btn.textContent = "COPIAR CEP"; }, 1400);
         return;
     }
 
     btn.dataset.buscando = "1";
-    const textoOriginal = btn.textContent;
-    btn.textContent = "📮 Buscando...";
+    btn.textContent = "BUSCANDO CEP...";
 
     try {
         const { lat, lng } = ultimaPosicaoRaw;
@@ -2241,8 +2213,8 @@ async function buscarECopiarCepAtual() {
             : cepBruto;
 
         if (!cepFormatado) {
-            btn.textContent = "📮 Sem CEP";
-            setTimeout(() => { btn.textContent = "📮 GeoCEP"; }, 1500);
+            btn.textContent = "CEP NÃO ENCONTRADO";
+            setTimeout(() => { btn.textContent = "COPIAR CEP"; }, 1500);
             return;
         }
 
@@ -2251,11 +2223,11 @@ async function buscarECopiarCepAtual() {
         btn.textContent = `✓ ${cepFormatado}`;
         setTimeout(() => {
             btn.classList.remove("copiado");
-            btn.textContent = "📮 GeoCEP";
+            btn.textContent = "COPIAR CEP";
         }, 1800);
     } catch {
-        btn.textContent = "📮 Erro CEP";
-        setTimeout(() => { btn.textContent = textoOriginal || "📮 GeoCEP"; }, 1500);
+        btn.textContent = "ERRO AO BUSCAR";
+        setTimeout(() => { btn.textContent = "COPIAR CEP"; }, 1500);
     } finally {
         btn.dataset.buscando = "0";
     }
@@ -2263,7 +2235,6 @@ async function buscarECopiarCepAtual() {
 
 (function iniciarGPSLive() {
     const panel = $("coordLivePanel");
-    const accEl = $("liveAcc");
     const cepBtn = $("geoCepBtn");
 
     if (cepBtn) {
@@ -2271,15 +2242,12 @@ async function buscarECopiarCepAtual() {
     }
 
     if (!navigator.geolocation) {
-        accEl.textContent = "off";
         return;
     }
 
     navigator.geolocation.watchPosition(
         aplicarPosicaoGPS,
-        (err) => {
-            accEl.textContent = err.code === 1 ? "sem GPS" : "GPS...";
-        },
+        () => {},
         { enableHighAccuracy: true, maximumAge: 5000, timeout: 15000 }
     );
 
@@ -2295,26 +2263,27 @@ async function buscarECopiarCepAtual() {
 
     panel.addEventListener("click", async () => {
         if (!ultimasCoords) {
-            accEl.textContent = "sem sinal";
+            panel.textContent = "SEM SINAL GPS";
+            setTimeout(() => { panel.textContent = "GEO LOCALIZAÇÃO"; }, 1400);
             return;
         }
         try {
             await navigator.clipboard.writeText(ultimasCoords);
             panel.classList.add("copiado");
-            accEl.textContent = "✓ copiado";
+            panel.textContent = `✓ ${ultimasCoords}`;
             setTimeout(() => {
                 panel.classList.remove("copiado");
-                if (ultimasCoords) accEl.textContent = `±${ultimaPrecisaoGps}m`;
-            }, 1400);
+                panel.textContent = "GEO LOCALIZAÇÃO";
+            }, 1800);
         } catch {
-            accEl.textContent = "manual";
+            panel.textContent = ultimasCoords;
+            setTimeout(() => { panel.textContent = "GEO LOCALIZAÇÃO"; }, 2500);
         }
     });
 })();
 
 window.alternarCamposTipo();
 window.alternarTipoIcone();
-sincronizarEspacoPilhaInferior();
 </script>
 </body>
 </html>
