@@ -60,7 +60,7 @@
       align-items: center;
       justify-content: space-between;
       gap: 6px;
-      margin-bottom: 6px;
+      margin-bottom: 4px;
       flex-shrink: 0;
     }
 
@@ -106,18 +106,18 @@
       align-items: center;
       justify-content: center;
       text-align: center;
-      gap: 4px;
+      gap: 3px;
     }
 
     .sp-rodovia {
-      font-size: clamp(1.15rem, 4.2vw, 1.55rem);
+      font-size: clamp(1.08rem, 3.9vw, 1.45rem);
       font-weight: 900;
       color: #38bdf8;
-      line-height: 1.1;
+      line-height: 1.06;
     }
 
     .sp-cidade {
-      font-size: clamp(0.72rem, 2.5vw, 0.85rem);
+      font-size: clamp(0.68rem, 2.3vw, 0.8rem);
       color: #cbd5e1;
       white-space: nowrap;
       overflow: hidden;
@@ -129,20 +129,20 @@
       background: #0f172a;
       border: 1px solid #334155;
       border-radius: 12px;
-      padding: 6px 12px;
+      padding: 4px 10px;
       width: 100%;
       max-width: 340px;
     }
 
     .sp-km {
-      font-size: clamp(1.45rem, 5.5vw, 2.05rem);
+      font-size: clamp(1.3rem, 5vw, 1.9rem);
       font-weight: 900;
       color: #22c55e;
       line-height: 1.05;
     }
 
     .sp-metros {
-      font-size: clamp(0.95rem, 3.5vw, 1.2rem);
+      font-size: clamp(0.88rem, 3.2vw, 1.12rem);
       font-weight: 800;
       color: #86efac;
     }
@@ -150,8 +150,8 @@
     .sp-sentido {
       background: #334155;
       border-radius: 8px;
-      padding: 5px 10px;
-      font-size: clamp(0.74rem, 2.6vw, 0.86rem);
+      padding: 4px 10px;
+      font-size: clamp(0.7rem, 2.4vw, 0.82rem);
       font-weight: 700;
       color: #f8fafc;
       width: 100%;
@@ -161,8 +161,63 @@
       text-overflow: ellipsis;
     }
 
+    .sp-placas {
+      background: #0f172a;
+      border: 1px solid #475569;
+      border-radius: 9px;
+      padding: 4px 8px;
+      width: 100%;
+      max-width: 340px;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      font-size: clamp(0.65rem, 2.2vw, 0.75rem);
+      line-height: 1.2;
+      text-align: left;
+    }
+
+    .placa-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      color: #e2e8f0;
+    }
+
+    .placa-esq {
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .placa-tag {
+      font-weight: 900;
+      padding: 0 4px;
+      border-radius: 4px;
+      margin-right: 4px;
+      font-size: 0.64rem;
+    }
+
+    .tag-r19 {
+      background: #fef08a;
+      color: #0f172a;
+    }
+
+    .tag-r27 {
+      background: #93c5fd;
+      color: #0f172a;
+    }
+
+    .placa-dist {
+      color: #86efac;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+
     .sp-status {
-      font-size: 0.66rem;
+      font-size: 0.62rem;
       color: #94a3b8;
       white-space: nowrap;
       overflow: hidden;
@@ -269,11 +324,12 @@
 <body>
 
   <div class="tela-dividida">
-    <!-- METADE 1: RODOVIA, KM, METROS E SENTIDO (MALHA SP) -->
+    <!-- METADE 1: RODOVIA, KM, METROS, SENTIDO E PLACAS PRÓXIMAS -->
     <section class="metade malha">
       <div class="barra-metade">
         <span class="rotulo-metade">📍 Rodovia • KM • Metros</span>
         <div class="acoes-metade">
+          <button class="btn-mini" type="button" onclick="calibrarMarcoAtual()" title="Ajustar KM/metros no marco atual">±KM</button>
           <button class="btn-mini" type="button" onclick="atualizarMalha()">↻</button>
           <button class="btn-mini expandir" type="button" onclick="expandirTela('malha')">⤢ Expandir</button>
         </div>
@@ -287,6 +343,9 @@
           <div class="sp-metros" id="metros">+ --- m</div>
         </div>
         <div class="sp-sentido" id="sentido">Sentido: Aguardando GPS...</div>
+        <div class="sp-placas" id="listaPlacasProximas">
+          <div class="placa-item"><span class="placa-esq">Placas próximas: aguardando posição...</span></div>
+        </div>
         <div class="sp-status" id="status">Solicitando sinal...</div>
       </div>
     </section>
@@ -330,12 +389,262 @@
   <script>
     const KM_PLUS_URL = "https://kmplus-a935c.web.app/app.html";
     const GEOJSON_URL = "./rodovias_sp.geojson";
+    const CALIBRACAO_KEY = "malha_sp_calibracao_v1";
+
+    // Base de placas (KM em decimal, ex.: 158+400 -> 158.4)
+    const basePlacas = {
+      "SP-330": {
+        "NORTE": {
+          R19: [
+            { km: 134.05, vel: "100/80" },
+            { km: 142.05, vel: "100/80" },
+            { km: 145.80, vel: "100/80" },
+            { km: 151.15, vel: "100/80" },
+            { km: 152.60, vel: "40" },
+            { km: 152.70, vel: "60" },
+            { km: 152.90, vel: "80" },
+            { km: 154.90, vel: "110/90" },
+            { km: 158.10, vel: "110/90" },
+            { km: 159.50, vel: "110/90" },
+            { km: 162.80, vel: "110/90" },
+            { km: 164.60, vel: "110/90" },
+            { km: 166.90, vel: "110/90" },
+            { km: 168.80, vel: "110/90" },
+            { km: 170.25, vel: "110/90" },
+            { km: 171.80, vel: "110/90" },
+            { km: 172.80, vel: "110/90" },
+            { km: 174.10, vel: "110/90" },
+            { km: 175.85, vel: "110/90" },
+            { km: 178.15, vel: "110/90" },
+            { km: 180.50, vel: "110/90" },
+            { km: 182.90, vel: "110/90" },
+            { km: 184.70, vel: "110/90" },
+            { km: 186.50, vel: "110/90" },
+            { km: 188.20, vel: "110/90" },
+            { km: 190.00, vel: "110/90" }
+          ],
+          R27: [129.92, 130.50, 138.40, 151.90, 165.10, 169.25, 175.25, 181.45]
+        },
+        "SUL": {
+          R19: [
+            { km: 125.90, vel: "110/90" },
+            { km: 127.40, vel: "110/90" },
+            { km: 131.10, vel: "110/90" },
+            { km: 133.20, vel: "110/90" },
+            { km: 135.80, vel: "110/90" },
+            { km: 138.10, vel: "110/90" },
+            { km: 141.60, vel: "110/90" },
+            { km: 143.90, vel: "110/90" },
+            { km: 145.20, vel: "110/90" },
+            { km: 147.90, vel: "110/90" },
+            { km: 150.20, vel: "110/90" },
+            { km: 151.90, vel: "100/80" },
+            { km: 152.05, vel: "80" },
+            { km: 152.23, vel: "60" },
+            { km: 152.35, vel: "40" },
+            { km: 154.50, vel: "100/80" },
+            { km: 157.80, vel: "100/80" },
+            { km: 161.20, vel: "100/80" },
+            { km: 164.50, vel: "100/80" },
+            { km: 167.80, vel: "100/80" },
+            { km: 170.90, vel: "100/80" },
+            { km: 174.30, vel: "100/80" },
+            { km: 177.60, vel: "100/80" },
+            { km: 180.40, vel: "100/80" },
+            { km: 183.70, vel: "100/80" },
+            { km: 186.90, vel: "100/80" },
+            { km: 189.80, vel: "100/80" }
+          ],
+          R27: [127.85, 143.30, 143.40, 144.50, 150.85, 151.40, 165.50, 171.60]
+        }
+      },
+      "SP-348": {
+        "NORTE": {
+          R19: [
+            { km: 120.50, vel: "120/90" },
+            { km: 125.00, vel: "120/90" },
+            { km: 130.20, vel: "120/90" },
+            { km: 135.40, vel: "120/90" },
+            { km: 140.80, vel: "120/90" },
+            { km: 145.10, vel: "120/90" },
+            { km: 150.60, vel: "120/90" }
+          ],
+          R27: [122.30, 128.90, 134.10, 142.70]
+        },
+        "SUL": {
+          R19: [
+            { km: 121.00, vel: "120/90" },
+            { km: 126.40, vel: "120/90" },
+            { km: 131.80, vel: "120/90" },
+            { km: 136.20, vel: "120/90" },
+            { km: 141.50, vel: "120/90" },
+            { km: 146.90, vel: "120/90" },
+            { km: 151.20, vel: "120/90" }
+          ],
+          R27: [123.50, 129.40, 137.80, 144.20]
+        }
+      },
+      "SP-133": {
+        "NORTE": { R19: [{ km: 2.50, vel: "60" }, { km: 6.80, vel: "80" }], R27: [4.10] },
+        "SUL": { R19: [{ km: 2.90, vel: "60" }, { km: 7.20, vel: "80" }], R27: [4.50] }
+      },
+      "SP-151": {
+        "NORTE": { R19: [{ km: 158.20, vel: "80" }, { km: 163.40, vel: "60" }], R27: [160.50] },
+        "SUL": { R19: [{ km: 158.60, vel: "80" }, { km: 163.90, vel: "60" }], R27: [161.00] }
+      },
+      "SP-304": {
+        "LESTE": { R19: [{ km: 168.00, vel: "80" }, { km: 174.50, vel: "60" }], R27: [170.20] },
+        "OESTE": { R19: [{ km: 168.40, vel: "80" }, { km: 175.00, vel: "60" }], R27: [170.80] }
+      },
+      "SP-306": {
+        "LESTE": { R19: [{ km: 12.40, vel: "80" }, { km: 18.90, vel: "60" }], R27: [15.30] },
+        "OESTE": { R19: [{ km: 12.80, vel: "80" }, { km: 19.30, vel: "60" }], R27: [15.70] }
+      },
+      "SP-135": {
+        "NORTE": { R19: [{ km: 4.20, vel: "60" }, { km: 9.10, vel: "80" }], R27: [] },
+        "SUL": { R19: [{ km: 4.50, vel: "60" }, { km: 9.50, vel: "80" }], R27: [] }
+      },
+      "SP-316": {
+        "NORTE": { R19: [{ km: 145.00, vel: "80" }, { km: 151.30, vel: "60" }], R27: [148.20] },
+        "SUL": { R19: [{ km: 145.40, vel: "80" }, { km: 151.70, vel: "60" }], R27: [148.60] }
+      },
+      "SPI-165": {
+        "NORTE": { R19: [{ km: 1.20, vel: "60" }], R27: [] },
+        "SUL": { R19: [{ km: 1.50, vel: "60" }], R27: [] }
+      },
+      "SP-191": {
+        "NORTE": { R19: [{ km: 72.00, vel: "80" }, { km: 78.50, vel: "60" }], R27: [75.10] },
+        "SUL": { R19: [{ km: 72.40, vel: "80" }, { km: 78.90, vel: "60" }], R27: [75.50] }
+      }
+    };
 
     let malha = [];
+    let marcosPorRodovia = new Map();
+    let calibracoes = carregarCalibracoes();
     let kmAnterior = null;
     let rodoviaAnterior = null;
+    let sentidoAtual = null;
     let ultimaPosicao = null;
+    let ultimoCalculo = null;
     let watchId = null;
+
+    function normalizarRodoviaChave(nome) {
+      if (!nome) return "";
+      const limpo = nome.toString().toUpperCase().trim().replace(/\s+/g, "-");
+      const match = limpo.match(/^(SPI?-?)(\d+)$/);
+      if (match) {
+        const prefixo = match[1].replace(/-$/, "");
+        return `${prefixo}-${match[2]}`;
+      }
+      return limpo;
+    }
+
+    function normalizarSentidoChave(sentido) {
+      if (!sentido) return "";
+      const s = sentido.toString().toUpperCase().trim();
+      if (s.includes("NORTE") || s === "N") return "NORTE";
+      if (s.includes("SUL") || s === "S") return "SUL";
+      if (s.includes("LESTE") || s === "L") return "LESTE";
+      if (s.includes("OESTE") || s === "O" || s === "W") return "OESTE";
+      return "";
+    }
+
+    function formatarKmCurto(kmVal) {
+      if (typeof kmVal !== "number" || Number.isNaN(kmVal)) return "---";
+      const k = Math.floor(kmVal);
+      const m = Math.round((kmVal - k) * 1000);
+      return `${k}+${String(m).padStart(3, "0")}`;
+    }
+
+    function formatarDistanciaMetros(metros) {
+      if (metros < 1000) return `${metros} m`;
+      return `${(metros / 1000).toFixed(1)} km`;
+    }
+
+    // Lista as placas mais próximas da localização atual (ordenadas pela menor distância)
+    function obterPlacasMaisProximas(rodovia, sentido, kmAtual, limite = 2) {
+      const rodKey = normalizarRodoviaChave(rodovia);
+      const senKey = normalizarSentidoChave(sentido);
+      const dadosRod = basePlacas[rodKey];
+      if (!dadosRod || typeof kmAtual !== "number" || Number.isNaN(kmAtual)) return [];
+
+      // Se já sabemos o sentido do movimento, filtra nele; se parado, considera os sentidos da rodovia
+      const sentidosConsiderados = senKey && dadosRod[senKey]
+        ? [senKey]
+        : Object.keys(dadosRod);
+
+      const todas = [];
+      for (const s of sentidosConsiderados) {
+        const bloco = dadosRod[s];
+        if (!bloco) continue;
+
+        for (const p19 of (bloco.R19 || [])) {
+          const distM = Math.round(Math.abs(p19.km - kmAtual) * 1000);
+          todas.push({
+            tipo: "R-19",
+            descricao: `${p19.vel} km/h`,
+            km: p19.km,
+            sentido: s,
+            distM,
+            mostrarSentido: sentidosConsiderados.length > 1
+          });
+        }
+
+        for (const km27 of (bloco.R27 || [])) {
+          const distM = Math.round(Math.abs(km27 - kmAtual) * 1000);
+          todas.push({
+            tipo: "R-27",
+            descricao: "Veíc. grandes à dir.",
+            km: km27,
+            sentido: s,
+            distM,
+            mostrarSentido: sentidosConsiderados.length > 1
+          });
+        }
+      }
+
+      return todas
+        .sort((a, b) => a.distM - b.distM)
+        .slice(0, limite);
+    }
+
+    function atualizarPlacasNaTela(rodovia, sentido, kmAtual) {
+      const container = document.getElementById("listaPlacasProximas");
+      if (!container) return;
+
+      const proximas = obterPlacasMaisProximas(rodovia, sentido, kmAtual, 2);
+      if (proximas.length === 0) {
+        container.innerHTML = `<div class="placa-item"><span class="placa-esq">Sem placas cadastradas neste trecho</span></div>`;
+        return;
+      }
+
+      container.innerHTML = proximas.map(p => {
+        const tagClass = p.tipo === "R-19" ? "tag-r19" : "tag-r27";
+        const senTxt = p.mostrarSentido ? ` • ${p.sentido}` : "";
+        return `
+          <div class="placa-item">
+            <span class="placa-esq">
+              <span class="placa-tag ${tagClass}">${p.tipo}</span>${p.descricao} • km ${formatarKmCurto(p.km)}${senTxt}
+            </span>
+            <span class="placa-dist">${formatarDistanciaMetros(p.distM)}</span>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function carregarCalibracoes() {
+      try {
+        return JSON.parse(localStorage.getItem(CALIBRACAO_KEY) || "{}");
+      } catch {
+        return {};
+      }
+    }
+
+    function salvarCalibracoes() {
+      try {
+        localStorage.setItem(CALIBRACAO_KEY, JSON.stringify(calibracoes));
+      } catch {}
+    }
 
     // Bloqueia rolagem com dedo fora da tela expandida
     document.addEventListener("touchmove", function(e) {
@@ -406,6 +715,7 @@
         const projX = x1 + t * (x2 - x1);
         const projY = y1 + t * (y2 - y1);
         const d = distKm(lon, lat, projX, projY);
+
         if (d < menorDist) {
           menorDist = d;
           distNoMelhorPonto = distAcumulada + (t * segLen);
@@ -416,9 +726,24 @@
 
       return {
         dist: menorDist,
+        distAcumuladaKm: distNoMelhorPonto,
+        totalKm: distAcumulada,
         proporcao: distAcumulada > 0 ? distNoMelhorPonto / distAcumulada : 0,
         seg: melhorSeg
       };
+    }
+
+    function normalizarNomeRodovia(nome) {
+      return String(nome || "")
+        .toUpperCase()
+        .replace(/\s+/g, " ")
+        .trim();
+    }
+
+    function parseKm(val) {
+      if (val === undefined || val === null || val === "") return NaN;
+      const n = parseFloat(String(val).replace(",", "."));
+      return Number.isFinite(n) ? n : NaN;
     }
 
     function carregarMalhaGeojson() {
@@ -429,9 +754,29 @@
         })
         .then(data => {
           const features = data.features || [];
+          const mapaMarcos = new Map();
+
           malha = features.map(f => {
             const p = f.properties || {};
-            const linhas = f.geometry.type === "MultiLineString" ? f.geometry.coordinates : [f.geometry.coordinates];
+            const geomType = f.geometry?.type;
+            const rodoviaNome = p.Rodovia || p.rodovia || p.SIGLA || p.BR_SP || "Rodovia SP";
+            const chaveRod = normalizarNomeRodovia(rodoviaNome);
+
+            if (geomType === "Point" && Array.isArray(f.geometry.coordinates)) {
+              const [px, py] = f.geometry.coordinates;
+              const kmMarco = parseKm(p.Km ?? p.KM ?? p.km ?? p.Marco ?? p.MARCO);
+              if (Number.isFinite(kmMarco)) {
+                if (!mapaMarcos.has(chaveRod)) mapaMarcos.set(chaveRod, []);
+                mapaMarcos.get(chaveRod).push({ lon: px, lat: py, km: kmMarco });
+              }
+            }
+
+            const linhas = geomType === "MultiLineString"
+              ? f.geometry.coordinates
+              : geomType === "LineString"
+                ? [f.geometry.coordinates]
+                : [];
+
             let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
             linhas.forEach(linha => {
               linha.forEach(([x, y]) => {
@@ -441,16 +786,23 @@
                 if (y > maxY) maxY = y;
               });
             });
+
+            const kmIni = parseKm(p.KmInicial ?? p.km_ini ?? p.KM_INI);
+            const kmFim = parseKm(p.KmFinal ?? p.km_fim ?? p.KM_FIM);
+
             return {
-              rodovia: p.Rodovia || "Rodovia SP",
-              cidade: p.Municipio || "",
-              ori: p.Orientacao || "",
-              kmIni: parseFloat(String(p.KmInicial || "0").replace(",", ".")) || 0,
-              kmFim: parseFloat(String(p.KmFinal || "0").replace(",", ".")) || 0,
+              rodovia: rodoviaNome,
+              chaveRod,
+              cidade: p.Municipio || p.municipio || "",
+              ori: p.Orientacao || p.orientacao || "",
+              kmIni: Number.isFinite(kmIni) ? kmIni : 0,
+              kmFim: Number.isFinite(kmFim) ? kmFim : 0,
               linhas,
               bbox: [minX, minY, maxX, maxY]
             };
-          });
+          }).filter(item => item.linhas.length > 0);
+
+          marcosPorRodovia = mapaMarcos;
           document.getElementById("cidade").innerText = "Mapa pronto";
           if (ultimaPosicao) calcularPosicao(ultimaPosicao.lon, ultimaPosicao.lat, ultimaPosicao.acc);
         })
@@ -460,14 +812,37 @@
         });
     }
 
+    function interpolarPorMarcosProximos(rodoviaKey, lon, lat, kmFallback) {
+      const lista = marcosPorRodovia.get(rodoviaKey);
+      if (!lista || lista.length < 2) return null;
+
+      const ordenados = lista
+        .map(m => ({ ...m, d: distKm(lon, lat, m.lon, m.lat) }))
+        .sort((a, b) => a.d - b.d);
+
+      const m1 = ordenados[0];
+      const m2 = ordenados.find(m => Math.abs(m.km - m1.km) >= 0.5 && Math.abs(m.km - m1.km) <= 3);
+      if (!m1 || !m2 || m1.d > 2.5) return null;
+
+      const d1 = m1.d;
+      const d2 = distKm(lon, lat, m2.lon, m2.lat);
+      const total = d1 + d2;
+      if (total <= 0.02) return m1.km;
+
+      const pesoM1 = 1 - (d1 / total);
+      const kmInterpolado = m1.km + pesoM1 * (m2.km - m1.km);
+
+      if (Math.abs(kmInterpolado - kmFallback) > 2.5) return null;
+      return kmInterpolado;
+    }
+
     function calcularPosicao(lon, lat, acc) {
       ultimaPosicao = { lon, lat, acc };
       if (malha.length === 0) return;
 
       let melhor = null;
       let menorDist = Infinity;
-      let melhorProp = 0;
-      let melhorSeg = null;
+      let melhorRes = null;
       const margem = 0.03;
 
       for (let i = 0; i < malha.length; i++) {
@@ -479,17 +854,31 @@
             if (res.dist < menorDist) {
               menorDist = res.dist;
               melhor = t;
-              melhorProp = res.proporcao;
-              melhorSeg = res.seg;
+              melhorRes = res;
             }
           }
         }
       }
 
-      if (melhor && menorDist <= 0.25) {
-        const kmExato = melhor.kmIni + melhorProp * (melhor.kmFim - melhor.kmIni);
+      if (melhor && menorDist <= 0.25 && melhorRes) {
+        const kmBase = melhor.kmIni + melhorRes.proporcao * (melhor.kmFim - melhor.kmIni);
+        const kmMarcos = interpolarPorMarcosProximos(melhor.chaveRod, lon, lat, kmBase);
+        let kmExato = kmMarcos !== null ? kmMarcos : kmBase;
+
+        const chaveCal = `${melhor.chaveRod}|${Math.floor(kmExato)}`;
+        const offsetKm = parseFloat(calibracoes[chaveCal] ?? calibracoes[melhor.chaveRod] ?? 0) || 0;
+        kmExato += offsetKm;
+
         const kmInteiro = Math.floor(kmExato);
-        const metros = Math.round((kmExato - kmInteiro) * 1000);
+        const metros = Math.max(0, Math.min(999, Math.round((kmExato - kmInteiro) * 1000)));
+
+        ultimoCalculo = {
+          rodovia: melhor.rodovia,
+          chaveRod: melhor.chaveRod,
+          kmExato,
+          kmInteiro,
+          metros
+        };
 
         document.getElementById("rodovia").innerText = melhor.rodovia;
         document.getElementById("cidade").innerText = melhor.cidade || "Estado de São Paulo";
@@ -498,32 +887,88 @@
 
         if (rodoviaAnterior === melhor.rodovia && kmAnterior !== null) {
           const diff = kmExato - kmAnterior;
-          if (Math.abs(diff) >= 0.008 && melhorSeg) {
+          if (Math.abs(diff) >= 0.008 && melhorRes.seg) {
             const crescendo = diff > 0;
             const cardeal = crescendo
-              ? calcularRumoCardeal(melhorSeg[0], melhorSeg[1], melhorSeg[2], melhorSeg[3])
-              : calcularRumoCardeal(melhorSeg[2], melhorSeg[3], melhorSeg[0], melhorSeg[1]);
+              ? calcularRumoCardeal(melhorRes.seg[0], melhorRes.seg[1], melhorRes.seg[2], melhorRes.seg[3])
+              : calcularRumoCardeal(melhorRes.seg[2], melhorRes.seg[3], melhorRes.seg[0], melhorRes.seg[1]);
             const destino = melhor.ori === "Radial"
               ? (crescendo ? "Interior" : "Capital")
               : (crescendo ? "Crescente" : "Decrescente");
+            sentidoAtual = cardeal;
             document.getElementById("sentido").innerText = `Sentido ${cardeal} (${destino})`;
             kmAnterior = kmExato;
           }
         } else {
           kmAnterior = kmExato;
           rodoviaAnterior = melhor.rodovia;
+          sentidoAtual = null;
           document.getElementById("sentido").innerText = "Sentido: Calculando movimento...";
         }
-        document.getElementById("status").innerText = `Pista: ${Math.round(menorDist * 1000)}m | GPS: ±${acc}m`;
+
+        atualizarPlacasNaTela(melhor.rodovia, sentidoAtual, kmExato);
+
+        const fonte = kmMarcos !== null ? "Marcos" : "Trecho";
+        const calTxt = offsetKm !== 0 ? ` | Cal: ${offsetKm >= 0 ? "+" : ""}${Math.round(offsetKm * 1000)}m` : "";
+        document.getElementById("status").innerText = `Pista: ${Math.round(menorDist * 1000)}m | GPS: ±${acc}m | ${fonte}${calTxt}`;
       } else {
+        ultimoCalculo = null;
+        sentidoAtual = null;
         document.getElementById("rodovia").innerText = "Fora de rodovia SP";
         document.getElementById("cidade").innerText = menorDist < 999 ? `Pista a ${menorDist.toFixed(1)} km` : "Sem rodovia próxima";
         document.getElementById("km").innerText = "KM ---";
         document.getElementById("metros").innerText = "+ --- m";
         document.getElementById("sentido").innerText = "Sentido: ---";
+        document.getElementById("listaPlacasProximas").innerHTML = `<div class="placa-item"><span class="placa-esq">Fora de rodovia SP</span></div>`;
         document.getElementById("status").innerText = `GPS: ±${acc}m`;
         kmAnterior = null;
       }
+    }
+
+    function calibrarMarcoAtual() {
+      if (!ultimoCalculo) {
+        alert("Aguarde localizar uma rodovia para calibrar o KM/metros.");
+        return;
+      }
+      const atualKm = ultimoCalculo.kmInteiro;
+      const atualM = ultimoCalculo.metros;
+      const entrada = prompt(
+        `Calibrar ${ultimoCalculo.rodovia} (leitura atual: KM ${atualKm} + ${atualM} m)\nDigite o KM e metros reais (ex: 151+600 ou 151.600) ou 0 para limpar:`,
+        `${atualKm}+${String(atualM).padStart(3, "0")}`
+      );
+      if (entrada === null) return;
+
+      const limpo = entrada.trim().replace(",", ".");
+      const chaveCal = `${ultimoCalculo.chaveRod}|${atualKm}`;
+
+      if (limpo === "0" || limpo === "") {
+        delete calibracoes[chaveCal];
+        salvarCalibracoes();
+        if (ultimaPosicao) calcularPosicao(ultimaPosicao.lon, ultimaPosicao.lat, ultimaPosicao.acc);
+        return;
+      }
+
+      let kmReal = NaN;
+      if (limpo.includes("+")) {
+        const [kStr, mStr] = limpo.split("+");
+        const k = parseFloat(kStr);
+        const m = parseFloat(mStr);
+        if (Number.isFinite(k) && Number.isFinite(m)) kmReal = k + (m / 1000);
+      } else {
+        kmReal = parseFloat(limpo);
+      }
+
+      if (!Number.isFinite(kmReal)) {
+        alert("Formato inválido. Use ex: 151+600");
+        return;
+      }
+
+      const offsetAtual = parseFloat(calibracoes[chaveCal] ?? calibracoes[ultimoCalculo.chaveRod] ?? 0) || 0;
+      const kmSemOffset = ultimoCalculo.kmExato - offsetAtual;
+      calibracoes[chaveCal] = kmReal - kmSemOffset;
+      salvarCalibracoes();
+
+      if (ultimaPosicao) calcularPosicao(ultimaPosicao.lon, ultimaPosicao.lat, ultimaPosicao.acc);
     }
 
     function iniciarGPS() {
